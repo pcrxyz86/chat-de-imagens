@@ -154,17 +154,18 @@
                         </select>
                     </div>
                 </div>
+            </div>
 
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Verificação *</label>
-                    <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-700/80">
-                        <div id="captcha-question" class="text-lg tracking-wide select-none whitespace-nowrap"></div>
-                        <input type="number" id="captcha-answer" placeholder="?" autocomplete="off"
-                            class="w-20 px-3 py-2 rounded-lg bg-slate-800/90 border border-slate-700 text-white text-sm text-center focus:outline-none focus:ring-2 focus:ring-sky-500">
-                        <button type="button" id="captcha-refresh" class="ml-auto w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer" title="Gerar nova conta">
-                            <i class="fa-solid fa-rotate text-xs"></i>
-                        </button>
-                    </div>
+            <!-- CAPTCHA (aparece tanto no login quanto no cadastro) -->
+            <div id="captcha-wrap">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Verificação *</label>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-700/80">
+                    <div id="captcha-question" class="text-lg tracking-wide select-none whitespace-nowrap"></div>
+                    <input type="number" id="captcha-answer" placeholder="?" autocomplete="off"
+                        class="w-20 px-3 py-2 rounded-lg bg-slate-800/90 border border-slate-700 text-white text-sm text-center focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <button type="button" id="captcha-refresh" class="ml-auto w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer" title="Gerar nova conta">
+                        <i class="fa-solid fa-rotate text-xs"></i>
+                    </button>
                 </div>
             </div>
 
@@ -343,7 +344,6 @@ const auth = getAuth(app);
 
     let captchaA = 0, captchaB = 0, captchaOp = '+', captchaAnswer = 0;
 
-    // ---- util ----
     function getColorForUser(nickname) {
         let hash = 0;
         const str = (nickname || 'user').toLowerCase().trim();
@@ -381,7 +381,6 @@ const auth = getAuth(app);
         showToast(msg, 'error');
     }
 
-    // ---- Captcha ----
     function generateCaptcha() {
         captchaA = Math.floor(Math.random() * 9) + 1;
         captchaB = Math.floor(Math.random() * 9) + 1;
@@ -407,7 +406,6 @@ const auth = getAuth(app);
         return true;
     }
 
-    // ---- Estruturas ----
     function ensureImageStructures(post) {
         if (!post.imageLikes) post.imageLikes = {};
         if (!post.imageUserLikes) post.imageUserLikes = {};
@@ -430,7 +428,6 @@ const auth = getAuth(app);
     function getImageComments(post, url) { return post?.imageComments?.[mediaKey(url)] || []; }
     function getImageCommentCount(post, url) { return getImageComments(post, url).length; }
 
-    // ---- Firestore ----
     function subscribeToPosts() {
         const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
         onSnapshot(q, (snap) => {
@@ -470,7 +467,6 @@ const auth = getAuth(app);
         });
     }
 
-    // ---- Ações ----
     async function toggleReaction(postId, emoji) {
         if (!currentUser) { showToast('Entre para curtir postagens.', 'error'); return; }
         const post = posts.find(p => p.id === postId);
@@ -578,7 +574,6 @@ const auth = getAuth(app);
         } catch (e) { handleFirestoreError('reportPost', e); }
     }
 
-    // ---- Lightbox ----
     function openLightbox(items, startIndex, postId) {
         if (!items || !items.length) return;
         lightboxItems = items;
@@ -676,7 +671,6 @@ const auth = getAuth(app);
         menu.classList.toggle('hidden');
     }
 
-    // ---- Modal de comentários ----
     function openCommentModal(postId, url) {
         commentContext = { postId, imgUrl: url };
         const modal = document.getElementById('comment-modal');
@@ -714,7 +708,6 @@ const auth = getAuth(app);
         listEl.scrollTop = listEl.scrollHeight;
     }
 
-    // ---- Balões laterais ----
     function buildSideCommentsHTML(post, url) {
         const comments = getImageComments(post, url);
         if (!comments.length) return `<div class="side-comments-empty">Sem comentários</div>`;
@@ -735,7 +728,6 @@ const auth = getAuth(app);
         });
     }
 
-    // ---- Célula de imagem ----
     function buildImageCell(post, item, opts = {}) {
         const postId = post.id;
         const urlKey = item.url;
@@ -867,7 +859,6 @@ const auth = getAuth(app);
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="font-bold text-sm truncate" style="color:${authorColor};">${escapeHTML(post.author)}</span>
-                                <span class="text-[11px] text-slate-400">• ${escapeHTML(String(post.age || ''))} anos, ${escapeHTML(post.gender || '')}</span>
                             </div>
                             <p class="text-[11px] text-slate-400">${escapeHTML(post.time || '')}</p>
                         </div>
@@ -948,7 +939,6 @@ const auth = getAuth(app);
         attachFeedListeners();
     }
 
-    // ---- Auth UI ----
     function syncAuthUI() {
         const loginScreen = document.getElementById('login-screen');
         const mainApp = document.getElementById('main-app');
@@ -958,7 +948,7 @@ const auth = getAuth(app);
             document.getElementById('user-color-dot').style.backgroundColor = currentUser.color;
             document.getElementById('user-display-name').textContent = currentUser.nickname;
             document.getElementById('user-display-name').style.color = currentUser.color;
-            document.getElementById('user-display-meta').textContent = `• ${currentUser.age} anos, ${currentUser.gender}`;
+            document.getElementById('user-display-meta').textContent = '';
             subscribeToPosts();
             subscribeToPresence();
             startPresence();
@@ -979,6 +969,7 @@ const auth = getAuth(app);
             registerTab.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
             regFields.classList.add('hidden');
             submitLabel.textContent = 'Entrar';
+            generateCaptcha();
         } else {
             registerTab.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold bg-sky-600 text-white transition cursor-pointer';
             loginTab.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
@@ -1009,7 +1000,13 @@ const auth = getAuth(app);
         addImageUrlField('');
     }
 
-    // ---- Eventos ----
+    function clearPasswordField() {
+        const pw = document.getElementById('auth-password');
+        if (pw) { pw.value = ''; pw.type = 'password'; }
+        const icon = document.querySelector('#toggle-password i');
+        if (icon) { icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye'); }
+    }
+
     function bindEvents() {
         document.getElementById('tab-login').addEventListener('click', () => setAuthMode('login'));
         document.getElementById('tab-register').addEventListener('click', () => setAuthMode('register'));
@@ -1043,9 +1040,10 @@ const auth = getAuth(app);
             const email = document.getElementById('auth-email').value.trim();
             const password = document.getElementById('auth-password').value;
 
+            if (!validateCaptcha()) return;
+
             try {
                 if (authMode === 'register') {
-                    if (!validateCaptcha()) return;
                     const nickname = document.getElementById('auth-nickname').value.trim();
                     const age = parseInt(document.getElementById('auth-age').value, 10);
                     const gender = document.getElementById('auth-gender').value;
@@ -1056,6 +1054,7 @@ const auth = getAuth(app);
                     const profile = { uid: cred.user.uid, nickname, age, gender, color: getColorForUser(nickname) };
                     currentUser = profile;
                     localStorage.setItem('cdi_profile_' + cred.user.uid, JSON.stringify(profile));
+                    clearPasswordField();
                     syncAuthUI();
                     showToast(`Bem-vindo(a), ${nickname}!`, 'success');
                 } else {
@@ -1067,6 +1066,7 @@ const auth = getAuth(app);
                         currentUser = { uid: cred.user.uid, nickname, age: 0, gender: 'Não informado', color: getColorForUser(nickname) };
                         localStorage.setItem('cdi_profile_' + cred.user.uid, JSON.stringify(currentUser));
                     }
+                    clearPasswordField();
                     syncAuthUI();
                     showToast('Bem-vindo(a) de volta!', 'success');
                 }
@@ -1083,7 +1083,9 @@ const auth = getAuth(app);
         document.getElementById('logout-btn').addEventListener('click', async () => {
             await signOut(auth);
             currentUser = null; posts = [];
+            clearPasswordField();
             syncAuthUI();
+            generateCaptcha();
             showToast('Você saiu da sua conta.', 'info');
         });
 
@@ -1111,7 +1113,6 @@ const auth = getAuth(app);
 
         document.getElementById('add-image-url-btn').addEventListener('click', () => addImageUrlField(''));
 
-        // Lightbox
         document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
         document.getElementById('lightbox-prev').addEventListener('click', (e) => { e.stopPropagation(); lightboxPrev(); });
         document.getElementById('lightbox-next').addEventListener('click', (e) => { e.stopPropagation(); lightboxNext(); });
