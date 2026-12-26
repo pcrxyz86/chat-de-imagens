@@ -24,8 +24,64 @@
         #lightbox-img.dragging { transition: none; cursor: grabbing; }
         #lightbox-img.zoomed { cursor: grab; }
         .heart-btn.active i { color: #fb7185; }
-        .mini-heart.active i { color: #fb7185; }
         .comment-count-btn.active i { color: #38bdf8; }
+
+        /* Captcha animado */
+        @keyframes captchaFloat {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-3px) rotate(2deg); }
+        }
+        .captcha-char { display: inline-block; animation: captchaFloat 2.2s ease-in-out infinite; font-weight: 800; }
+        .captcha-char:nth-child(1) { animation-delay: 0s; color: #38bdf8; }
+        .captcha-char:nth-child(2) { animation-delay: 0.3s; color: #f472b6; }
+        .captcha-char:nth-child(3) { animation-delay: 0.6s; color: #34d399; }
+        .captcha-char:nth-child(4) { animation-delay: 0.9s; color: #fbbf24; }
+        .captcha-char:nth-child(5) { animation-delay: 1.2s; color: #a78bfa; }
+
+        /* Balões de comentários ao lado direito */
+        .side-comments-wrap {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+        .side-comments-wrap .media-area { flex: 1 1 auto; min-width: 0; }
+        .side-comments-wrap .side-comments {
+            flex: 0 0 130px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding: 2px 0;
+        }
+        .side-comment-bubble {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 14px;
+            padding: 5px 8px;
+            font-size: 10.5px;
+            line-height: 1.35;
+            color: #e2e8f0;
+            word-break: break-word;
+        }
+        .side-comment-bubble .sc-author { font-weight: 700; font-size: 10px; }
+        .side-comment-bubble .sc-time { font-size: 9px; color: #64748b; margin-left: 4px; }
+        .side-comment-bubble .sc-text { margin-top: 1px; }
+        .side-comment-bubble .sc-del { color: #64748b; font-size: 9px; margin-left: 4px; }
+        .side-comment-bubble .sc-del:hover { color: #fb7185; }
+        .side-comments-empty { font-size: 10px; color: #64748b; padding: 4px; text-align: center; }
+
+        @media (max-width: 640px) {
+            .side-comments-wrap { flex-direction: column; }
+            .side-comments-wrap .side-comments {
+                flex: 1 1 auto;
+                flex-direction: row;
+                flex-wrap: wrap;
+                max-height: none;
+                overflow: visible;
+            }
+            .side-comment-bubble { flex: 1 1 100%; }
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-indigo-500/40 selection:text-white">
@@ -43,7 +99,6 @@
             <p class="text-sm text-slate-300 mt-1.5">Compartilhe fotos e links com a galera</p>
         </div>
 
-        <!-- Abas: Entrar / Cadastrar -->
         <div class="flex gap-2 mb-5">
             <button id="tab-login" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-sky-600 text-white transition cursor-pointer">Entrar</button>
             <button id="tab-register" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">Cadastrar</button>
@@ -68,6 +123,9 @@
                     <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1">
                         <i class="fa-solid fa-eye text-sm"></i>
                     </button>
+                </div>
+                <div class="text-right mt-1.5">
+                    <button type="button" id="forgot-password-btn" class="text-[11px] text-sky-300 hover:text-sky-200 underline">Esqueci a senha</button>
                 </div>
             </div>
 
@@ -101,6 +159,19 @@
                             <option value="Outro">Outro</option>
                             <option value="Prefiro não informar">Prefiro não informar</option>
                         </select>
+                    </div>
+                </div>
+
+                <!-- CAPTCHA MATEMÁTICO ANIMADO -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Verificação *</label>
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-700/80">
+                        <div id="captcha-question" class="text-lg tracking-wide select-none whitespace-nowrap"></div>
+                        <input type="number" id="captcha-answer" placeholder="?" autocomplete="off"
+                            class="w-20 px-3 py-2 rounded-lg bg-slate-800/90 border border-slate-700 text-white text-sm text-center focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <button type="button" id="captcha-refresh" class="ml-auto w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer" title="Gerar nova conta">
+                            <i class="fa-solid fa-rotate text-xs"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -152,7 +223,6 @@
     </header>
 
     <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
-        <!-- Formulário de Postagem (apenas links de imagem, sem upload) -->
         <div class="glass rounded-2xl p-4 sm:p-5 shadow-xl">
             <div class="flex items-center gap-2 mb-3.5">
                 <i class="fa-solid fa-circle-plus text-sky-400"></i>
@@ -216,7 +286,6 @@
             <div id="lightbox-menu" class="hidden absolute bottom-12 right-0 w-52 glass rounded-xl shadow-2xl overflow-hidden">
                 <button id="lightbox-report-option" class="w-full px-3 py-2.5 text-left text-xs font-semibold text-slate-200 hover:bg-rose-600 hover:text-white flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-flag text-[11px]"></i><span>Denunciar imagem</span></button>
                 <button id="lightbox-delete-image-option" class="hidden w-full px-3 py-2.5 text-left text-xs font-semibold text-slate-200 hover:bg-rose-600 hover:text-white flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-image text-[11px]"></i><span>Excluir esta imagem</span></button>
-                <button id="lightbox-delete-post-option" class="hidden w-full px-3 py-2.5 text-left text-xs font-semibold text-slate-200 hover:bg-rose-600 hover:text-white flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-trash text-[11px]"></i><span>Excluir postagem</span></button>
             </div>
         </div>
     </div>
@@ -243,11 +312,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import {
     getFirestore, collection, doc, addDoc, setDoc, deleteDoc,
     onSnapshot, query, orderBy, serverTimestamp, updateDoc,
-    arrayUnion, arrayRemove, increment, getDoc
+    arrayUnion, arrayRemove, increment
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import {
     getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-    signOut, onAuthStateChanged
+    signOut, onAuthStateChanged, sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -267,9 +336,9 @@ const auth = getAuth(app);
     const USER_COLORS = ['#38bdf8','#f472b6','#34d399','#fbbf24','#a78bfa','#fb7185','#2dd4bf','#fb923c','#818cf8','#4ade80'];
     const REACTIONS = ['❤️','😂','😮','🔥','👍'];
 
-    let currentUser = null;   // { uid, nickname, age, gender, color }
+    let currentUser = null;
     let posts = [];
-    let authMode = 'login';   // 'login' | 'register'
+    let authMode = 'login';
 
     let lightboxItems = [];
     let lightboxIndex = 0;
@@ -280,31 +349,21 @@ const auth = getAuth(app);
     let isDragging = false, dragStartX = 0, dragStartY = 0, dragStartPanX = 0, dragStartPanY = 0;
     const MIN_ZOOM = 1, MAX_ZOOM = 5, ZOOM_STEP = 0.5;
 
-    // ---- utilitários ----
+    // Captcha
+    let captchaA = 0, captchaB = 0, captchaOp = '+', captchaAnswer = 0;
+
+    // ---- util ----
     function getColorForUser(nickname) {
         let hash = 0;
         const str = (nickname || 'user').toLowerCase().trim();
         for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
         return USER_COLORS[Math.abs(hash) % USER_COLORS.length];
     }
-
-    function escapeHTML(str) {
-        const div = document.createElement('div');
-        div.textContent = str || '';
-        return div.innerHTML;
-    }
-
-    function getTimeNow() {
-        return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    // Chave segura para URL (evita conflito de ponto no Firestore)
+    function escapeHTML(str) { const div = document.createElement('div'); div.textContent = str || ''; return div.innerHTML; }
+    function getTimeNow() { return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
     function mediaKey(url) {
-        try {
-            return 'h_' + btoa(encodeURIComponent(url)).replace(/[^a-zA-Z0-9]/g, '').slice(0, 40);
-        } catch (e) {
-            return 'h_' + url.replace(/[^a-zA-Z0-9]/g, '').slice(0, 40);
-        }
+        try { return 'h_' + btoa(encodeURIComponent(url)).replace(/[^a-zA-Z0-9]/g, '').slice(0, 40); }
+        catch (e) { return 'h_' + url.replace(/[^a-zA-Z0-9]/g, '').slice(0, 40); }
     }
 
     function showToast(message, type = 'info') {
@@ -321,7 +380,34 @@ const auth = getAuth(app);
         setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s ease'; setTimeout(() => toast.remove(), 300); }, 3000);
     }
 
-    // ---- Estruturas por post ----
+    // ---- Captcha matemático animado ----
+    function generateCaptcha() {
+        captchaA = Math.floor(Math.random() * 9) + 1;
+        captchaB = Math.floor(Math.random() * 9) + 1;
+        captchaOp = Math.random() < 0.5 ? '+' : '-';
+        if (captchaOp === '-' && captchaB > captchaA) { const t = captchaA; captchaA = captchaB; captchaB = t; }
+        captchaAnswer = captchaOp === '+' ? captchaA + captchaB : captchaA - captchaB;
+        const q = document.getElementById('captcha-question');
+        if (!q) return;
+        const chars = [String(captchaA), captchaOp, String(captchaB), '=', '?'];
+        q.innerHTML = chars.map(c => `<span class="captcha-char">${escapeHTML(c)}</span>`).join('');
+        const ans = document.getElementById('captcha-answer');
+        if (ans) ans.value = '';
+    }
+
+    function validateCaptcha() {
+        const ans = document.getElementById('captcha-answer');
+        if (!ans) return true;
+        const val = parseInt(ans.value, 10);
+        if (Number.isNaN(val) || val !== captchaAnswer) {
+            showToast('Resposta do captcha incorreta. Tente novamente.', 'error');
+            generateCaptcha();
+            return false;
+        }
+        return true;
+    }
+
+    // ---- Estruturas ----
     function ensureImageStructures(post) {
         if (!post.imageLikes) post.imageLikes = {};
         if (!post.imageUserLikes) post.imageUserLikes = {};
@@ -335,154 +421,101 @@ const auth = getAuth(app);
             }
         });
     }
-
     function isImageLikedByUser(post, url) {
         if (!post || !post.imageUserLikes) return false;
-        const key = mediaKey(url);
-        const map = post.imageUserLikes[key] || {};
+        const map = post.imageUserLikes[mediaKey(url)] || {};
         return !!map[currentUser ? currentUser.uid : '__anon__'];
     }
+    function getImageLikeCount(post, url) { return (post?.imageLikes?.[mediaKey(url)]) || 0; }
+    function getImageComments(post, url) { return post?.imageComments?.[mediaKey(url)] || []; }
+    function getImageCommentCount(post, url) { return getImageComments(post, url).length; }
 
-    function getImageLikeCount(post, url) {
-        if (!post || !post.imageLikes) return 0;
-        return post.imageLikes[mediaKey(url)] || 0;
-    }
-
-    function getImageComments(post, url) {
-        if (!post || !post.imageComments) return [];
-        return post.imageComments[mediaKey(url)] || [];
-    }
-
-    function getImageCommentCount(post, url) {
-        return getImageComments(post, url).length;
-    }
-
-    // ---- Firestore: posts em tempo real ----
+    // ---- Firestore ----
     function subscribeToPosts() {
         const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
         onSnapshot(q, (snap) => {
             posts = snap.docs.map(d => {
                 const data = d.data();
                 return {
-                    id: d.id,
-                    uid: data.uid,
-                    author: data.author,
-                    age: data.age,
-                    gender: data.gender,
-                    color: data.color,
-                    time: data.time,
-                    caption: data.caption,
-                    media: data.media || [],
-                    reactions: data.reactions || {},
-                    userReactions: data.userReactions || {},
-                    imageLikes: data.imageLikes || {},
-                    imageUserLikes: data.imageUserLikes || {},
-                    imageComments: data.imageComments || {}
+                    id: d.id, uid: data.uid, author: data.author, age: data.age, gender: data.gender,
+                    color: data.color, time: data.time, caption: data.caption,
+                    media: data.media || [], reactions: data.reactions || {},
+                    userReactions: data.userReactions || {}, imageLikes: data.imageLikes || {},
+                    imageUserLikes: data.imageUserLikes || {}, imageComments: data.imageComments || {}
                 };
             });
             posts.forEach(p => ensureImageStructures(p));
             renderFeed();
-        }, (err) => {
-            console.error('Erro ao escutar posts:', err);
-            showToast('Erro ao carregar feed. Verifique as regras do Firestore.', 'error');
-        });
+            if (lightboxPostId && !posts.find(p => p.id === lightboxPostId)) closeLightbox();
+            else if (lightboxPostId) updateLightbox();
+        }, (err) => { console.error(err); showToast('Erro ao carregar feed.', 'error'); });
     }
 
-    // ---- Presença em tempo real ----
     function startPresence() {
         if (!currentUser) return;
         const presenceRef = doc(db, 'presence', currentUser.uid);
         const heartbeat = async () => {
-            try {
-                await setDoc(presenceRef, { lastSeen: serverTimestamp(), nickname: currentUser.nickname }, { merge: true });
-            } catch (e) { /* ignore */ }
+            try { await setDoc(presenceRef, { lastSeen: serverTimestamp(), nickname: currentUser.nickname }, { merge: true }); } catch (e) {}
         };
         heartbeat();
         setInterval(heartbeat, 10000);
     }
-
     function subscribeToPresence() {
         onSnapshot(collection(db, 'presence'), (snap) => {
             const now = Date.now();
-            const online = snap.docs.filter(d => {
-                const ts = d.data().lastSeen?.toMillis?.() || 0;
-                return now - ts < 30000;
-            }).length;
-            const count = Math.max(1, online);
-            const headerEl = document.getElementById('header-visitor-count');
-            if (headerEl) headerEl.textContent = String(count);
+            const online = snap.docs.filter(d => now - (d.data().lastSeen?.toMillis?.() || 0) < 30000).length;
+            const el = document.getElementById('header-visitor-count');
+            if (el) el.textContent = String(Math.max(1, online));
         });
     }
 
-    // ---- Reações (emoji) ----
+    // ---- Ações ----
     async function toggleReaction(postId, emoji) {
         if (!currentUser) { showToast('Entre para curtir postagens.', 'error'); return; }
         const post = posts.find(p => p.id === postId);
         if (!post) return;
-
         const prevEmoji = post.userReactions?.[currentUser.uid] || null;
         const postRef = doc(db, 'posts', postId);
-
         try {
             if (prevEmoji === emoji) {
-                await updateDoc(postRef, {
-                    [`reactions.${emoji}`]: increment(-1),
-                    [`userReactions.${currentUser.uid}`]: null
-                });
+                await updateDoc(postRef, { [`reactions.${emoji}`]: increment(-1), [`userReactions.${currentUser.uid}`]: null });
             } else {
                 const updates = { [`userReactions.${currentUser.uid}`]: emoji };
                 if (prevEmoji) updates[`reactions.${prevEmoji}`] = increment(-1);
                 updates[`reactions.${emoji}`] = increment(1);
                 await updateDoc(postRef, updates);
             }
-        } catch (e) {
-            showToast('Erro ao reagir.', 'error');
-        }
+        } catch (e) { showToast('Erro ao reagir.', 'error'); }
     }
 
-    // ---- Curtir imagem ----
     async function toggleImageLike(postId, url) {
         if (!currentUser) { showToast('Entre para curtir imagens.', 'error'); return; }
         const post = posts.find(p => p.id === postId);
         if (!post) return;
-
         const key = mediaKey(url);
         const liked = isImageLikedByUser(post, url);
-        const postRef = doc(db, 'posts', postId);
-
         try {
-            await updateDoc(postRef, {
+            await updateDoc(doc(db, 'posts', postId), {
                 [`imageLikes.${key}`]: increment(liked ? -1 : 1),
                 [`imageUserLikes.${key}.${currentUser.uid}`]: !liked
             });
-        } catch (e) {
-            showToast('Erro ao curtir.', 'error');
-        }
+        } catch (e) { showToast('Erro ao curtir.', 'error'); }
     }
 
-    // ---- Comentários ----
     async function addImageComment(postId, url, text) {
         if (!currentUser) { showToast('Entre para comentar.', 'error'); return; }
         const clean = (text || '').trim();
         if (!clean) return;
-
         const key = mediaKey(url);
-        const postRef = doc(db, 'posts', postId);
-
         try {
-            await updateDoc(postRef, {
+            await updateDoc(doc(db, 'posts', postId), {
                 [`imageComments.${key}`]: arrayUnion({
-                    author: currentUser.nickname,
-                    uid: currentUser.uid,
-                    color: currentUser.color,
-                    text: clean,
-                    time: getTimeNow(),
+                    author: currentUser.nickname, uid: currentUser.uid, color: currentUser.color,
+                    text: clean, time: getTimeNow(),
                     id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)
                 })
             });
-        } catch (e) {
-            showToast('Erro ao comentar.', 'error');
-        }
+        } catch (e) { showToast('Erro ao comentar.', 'error'); }
     }
 
     async function deleteImageComment(postId, url, commentId) {
@@ -491,59 +524,36 @@ const auth = getAuth(app);
         const comment = post?.imageComments?.[key]?.find(c => c.id === commentId);
         if (!comment) return;
         if (!currentUser || comment.uid !== currentUser.uid) {
-            showToast('Você só pode excluir seus próprios comentários.', 'error');
-            return;
+            showToast('Você só pode excluir seus próprios comentários.', 'error'); return;
         }
-        try {
-            await updateDoc(doc(db, 'posts', postId), {
-                [`imageComments.${key}`]: arrayRemove(comment)
-            });
-        } catch (e) {
-            showToast('Erro ao excluir comentário.', 'error');
-        }
+        try { await updateDoc(doc(db, 'posts', postId), { [`imageComments.${key}`]: arrayRemove(comment) }); }
+        catch (e) { showToast('Erro ao excluir comentário.', 'error'); }
     }
 
-    // ---- Excluir post ----
     async function deletePost(postId) {
         if (!currentUser) { showToast('Entre para excluir postagens.', 'error'); return; }
         const post = posts.find(p => p.id === postId);
         if (!post) return;
-        if (post.uid !== currentUser.uid) {
-            showToast('Você só pode excluir suas próprias postagens.', 'error');
-            return;
-        }
+        if (post.uid !== currentUser.uid) { showToast('Você só pode excluir suas próprias postagens.', 'error'); return; }
         if (!window.confirm('Tem certeza que deseja excluir esta postagem?')) return;
-        try {
-            await deleteDoc(doc(db, 'posts', postId));
-            closeLightbox();
-            showToast('Postagem excluída.', 'success');
-        } catch (e) {
-            showToast('Erro ao excluir.', 'error');
-        }
+        try { await deleteDoc(doc(db, 'posts', postId)); closeLightbox(); showToast('Postagem excluída.', 'success'); }
+        catch (e) { showToast('Erro ao excluir.', 'error'); }
     }
 
-    // ---- Excluir imagem específica ----
     async function deleteImageFromPost(postId, imgUrl) {
         if (!currentUser) { showToast('Entre para excluir imagens.', 'error'); return; }
         const post = posts.find(p => p.id === postId);
         if (!post) return;
-        if (post.uid !== currentUser.uid) {
-            showToast('Você só pode excluir imagens das suas postagens.', 'error');
-            return;
-        }
+        if (post.uid !== currentUser.uid) { showToast('Você só pode excluir imagens das suas postagens.', 'error'); return; }
         if (!window.confirm('Excluir esta imagem da postagem?')) return;
-
         const mediaIdx = (post.media || []).findIndex(m => m.type === 'image' && m.url === imgUrl);
         if (mediaIdx < 0) return;
-
         const newMedia = post.media.filter((m, i) => i !== mediaIdx);
         const key = mediaKey(imgUrl);
-
         try {
             if (newMedia.length === 0) {
                 await deleteDoc(doc(db, 'posts', postId));
-                closeLightbox();
-                showToast('Imagem excluída e postagem vazia removida.', 'success');
+                closeLightbox(); showToast('Imagem excluída e postagem vazia removida.', 'success');
             } else {
                 await updateDoc(doc(db, 'posts', postId), {
                     media: newMedia,
@@ -553,9 +563,14 @@ const auth = getAuth(app);
                 });
                 showToast('Imagem excluída.', 'success');
             }
-        } catch (e) {
-            showToast('Erro ao excluir imagem.', 'error');
-        }
+        } catch (e) { showToast('Erro ao excluir imagem.', 'error'); }
+    }
+
+    async function reportPost(postId) {
+        try {
+            await addDoc(collection(db, 'reports'), { postId, time: serverTimestamp(), reporter: currentUser ? currentUser.uid : 'anon' });
+            showToast('Postagem denunciada. Obrigado por avisar!', 'success');
+        } catch (e) { showToast('Erro ao denunciar.', 'error'); }
     }
 
     // ---- Lightbox ----
@@ -569,7 +584,6 @@ const auth = getAuth(app);
         document.body.style.overflow = 'hidden';
         updateLightbox();
     }
-
     function updateLightbox() {
         const img = document.getElementById('lightbox-img');
         const counter = document.getElementById('lightbox-counter');
@@ -585,7 +599,6 @@ const auth = getAuth(app);
         updateLightboxLikeButton();
         updateLightboxCommentButton();
     }
-
     function updateLightboxLikeButton() {
         const btn = document.getElementById('lightbox-like-btn');
         const label = btn.querySelector('.heart-label');
@@ -599,17 +612,9 @@ const auth = getAuth(app);
         const liked = isImageLikedByUser(post, url);
         const count = getImageLikeCount(post, url);
         countEl.textContent = String(count);
-        if (liked) {
-            btn.classList.add('active');
-            icon.classList.remove('fa-regular'); icon.classList.add('fa-solid');
-            label.textContent = 'Curtido';
-        } else {
-            btn.classList.remove('active');
-            icon.classList.remove('fa-solid'); icon.classList.add('fa-regular');
-            label.textContent = 'Curtir';
-        }
+        if (liked) { btn.classList.add('active'); icon.classList.remove('fa-regular'); icon.classList.add('fa-solid'); label.textContent = 'Curtido'; }
+        else { btn.classList.remove('active'); icon.classList.remove('fa-solid'); icon.classList.add('fa-regular'); label.textContent = 'Curtir'; }
     }
-
     function updateLightboxCommentButton() {
         const btn = document.getElementById('lightbox-comment-btn');
         const countEl = document.getElementById('lightbox-comment-count');
@@ -619,16 +624,13 @@ const auth = getAuth(app);
         btn.classList.remove('hidden');
         countEl.textContent = String(getImageCommentCount(post, lightboxItems[lightboxIndex].url));
     }
-
     function closeLightbox() {
         document.getElementById('lightbox').classList.add('hidden');
         document.getElementById('lightbox-img').src = '';
         lightboxItems = []; lightboxIndex = 0; lightboxPostId = null;
-        closeLightboxMenu();
-        resetZoom();
+        closeLightboxMenu(); resetZoom();
         document.body.style.overflow = '';
     }
-
     function lightboxPrev() { if (lightboxItems.length <= 1) return; lightboxIndex = (lightboxIndex - 1 + lightboxItems.length) % lightboxItems.length; updateLightbox(); }
     function lightboxNext() { if (lightboxItems.length <= 1) return; lightboxIndex = (lightboxIndex + 1) % lightboxItems.length; updateLightbox(); }
 
@@ -649,8 +651,7 @@ const auth = getAuth(app);
             const cx = anchorClientX - (rect.left + rect.width / 2);
             const cy = anchorClientY - (rect.top + rect.height / 2);
             const ratio = clamped / zoomScale;
-            panX -= cx * (ratio - 1);
-            panY -= cy * (ratio - 1);
+            panX -= cx * (ratio - 1); panY -= cy * (ratio - 1);
         }
         zoomScale = clamped;
         if (zoomScale === 1) { panX = 0; panY = 0; }
@@ -661,14 +662,12 @@ const auth = getAuth(app);
     function openLightboxMenu() {
         const menu = document.getElementById('lightbox-menu');
         const deleteImgOpt = document.getElementById('lightbox-delete-image-option');
-        const deletePostOpt = document.getElementById('lightbox-delete-post-option');
         let isAuthor = false;
         if (lightboxPostId && currentUser) {
             const post = posts.find(p => p.id === lightboxPostId);
             if (post && post.uid === currentUser.uid) isAuthor = true;
         }
         deleteImgOpt.classList.toggle('hidden', !isAuthor);
-        deletePostOpt.classList.toggle('hidden', !isAuthor);
         menu.classList.toggle('hidden');
     }
 
@@ -710,47 +709,60 @@ const auth = getAuth(app);
         listEl.scrollTop = listEl.scrollHeight;
     }
 
-    function buildInlineCommentsHTML(post, url) {
+    // ---- Balões laterais de comentários ----
+    function buildSideCommentsHTML(post, url) {
         const comments = getImageComments(post, url);
-        if (!comments.length) return '';
+        if (!comments.length) {
+            return `<div class="side-comments-empty">Sem comentários</div>`;
+        }
         return comments.map(c => {
             const color = c.color || getColorForUser(c.author);
             const canDelete = currentUser && c.uid === currentUser.uid;
-            return `<div class="flex items-start gap-2 group">
-                <div class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-slate-950 text-[10px] shrink-0" style="background-color:${color};">${escapeHTML(c.author.charAt(0).toUpperCase())}</div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-1.5"><span class="font-bold text-[11px]" style="color:${color};">${escapeHTML(c.author)}</span><span class="text-[10px] text-slate-500">${escapeHTML(c.time || '')}</span></div>
-                    <p class="text-xs text-slate-200 break-words">${escapeHTML(c.text)}</p>
-                </div>
-                ${canDelete ? `<button type="button" class="comment-delete-btn text-slate-500 hover:text-rose-400 p-1 cursor-pointer" data-comment-id="${escapeHTML(c.id)}"><i class="fa-solid fa-trash text-[10px]"></i></button>` : ''}
+            return `<div class="side-comment-bubble">
+                <span class="sc-author" style="color:${color};">${escapeHTML(c.author)}</span>
+                <span class="sc-time">${escapeHTML(c.time || '')}</span>
+                ${canDelete ? `<button type="button" class="sc-del comment-delete-btn" data-comment-id="${escapeHTML(c.id)}" title="Excluir"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                <div class="sc-text">${escapeHTML(c.text)}</div>
             </div>`;
         }).join('');
     }
 
-    function attachInlineCommentDeleteListeners(container, postId, url) {
+    function attachSideCommentListeners(container, postId, url) {
         container.querySelectorAll('.comment-delete-btn').forEach(btn => {
-            btn.addEventListener('click', () => deleteImageComment(postId, url, btn.dataset.commentId));
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteImageComment(postId, url, btn.dataset.commentId);
+            });
         });
     }
 
-    async function reportPost(postId) {
-        try {
-            await addDoc(collection(db, 'reports'), { postId, time: serverTimestamp(), reporter: currentUser ? currentUser.uid : 'anon' });
-            showToast('Postagem denunciada. Obrigado por avisar!', 'success');
-        } catch (e) { showToast('Erro ao denunciar.', 'error'); }
-    }
-
     // ---- Construção do feed ----
+    // Célula de imagem com balões de comentários ao lado direito e botão de curtir integrado
     function buildImageCell(post, item, opts = {}) {
         const postId = post.id;
         const urlKey = item.url;
         const liked = isImageLikedByUser(post, urlKey);
         const count = getImageLikeCount(post, urlKey);
         const commentCount = getImageCommentCount(post, urlKey);
-        const wrapperClass = opts.wrapperClass || 'relative';
         const imgClass = opts.imgClass || 'w-full h-full object-cover';
+        const wrapperClass = opts.wrapperClass || 'relative aspect-square';
+        const showSide = opts.showSideComments !== false;
 
-        return `<div class="${wrapperClass}">
+        const likeBtn = `<button type="button"
+                class="mini-heart ${liked ? 'active' : ''} flex items-center gap-1 px-2 py-1 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 text-[10px] font-semibold text-slate-200 cursor-pointer"
+                data-post-id="${escapeHTML(postId)}" data-img-url="${escapeHTML(urlKey)}" title="Curtir esta imagem">
+                <i class="fa-${liked ? 'solid' : 'regular'} fa-heart text-[11px]"></i>
+                <span class="mini-heart-count">${count}</span>
+            </button>`;
+
+        const commentBtn = `<button type="button"
+                class="comment-count-btn ${commentCount > 0 ? 'active' : ''} flex items-center gap-1 px-2 py-1 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 text-[10px] font-semibold text-slate-200 cursor-pointer"
+                data-post-id="${escapeHTML(postId)}" data-img-url="${escapeHTML(urlKey)}" title="Comentários desta imagem">
+                <i class="fa-regular fa-comment text-[11px]"></i>
+                <span class="comment-count">${commentCount}</span>
+            </button>`;
+
+        const imageBlock = `<div class="${wrapperClass}">
             <div class="block overflow-hidden rounded-lg bg-slate-950/60 group flex items-center justify-center w-full h-full">
                 <img src="${escapeHTML(urlKey)}" alt="Imagem de ${escapeHTML(post.author)}" loading="lazy"
                     data-lightbox-src="${escapeHTML(urlKey)}"
@@ -758,14 +770,20 @@ const auth = getAuth(app);
                     class="lightbox-trigger ${imgClass} media-hover cursor-zoom-in">
             </div>
             <div class="absolute bottom-1.5 left-1.5 z-10 flex items-center gap-1">
-                <button type="button" class="mini-heart ${liked ? 'active' : ''} flex items-center gap-1 px-2 py-1 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 text-[10px] font-semibold text-slate-200 cursor-pointer"
-                    data-post-id="${escapeHTML(postId)}" data-img-url="${escapeHTML(urlKey)}">
-                    <i class="fa-${liked ? 'solid' : 'regular'} fa-heart text-[11px]"></i><span class="mini-heart-count">${count}</span>
-                </button>
-                <button type="button" class="comment-count-btn ${commentCount > 0 ? 'active' : ''} flex items-center gap-1 px-2 py-1 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 text-[10px] font-semibold text-slate-200 cursor-pointer"
-                    data-post-id="${escapeHTML(postId)}" data-img-url="${escapeHTML(urlKey)}">
-                    <i class="fa-regular fa-comment text-[11px]"></i><span class="comment-count">${commentCount}</span>
-                </button>
+                ${likeBtn}${commentBtn}
+            </div>
+        </div>`;
+
+        if (!showSide) {
+            return `<div class="side-comments-wrap">
+                <div class="media-area relative">${imageBlock}</div>
+            </div>`;
+        }
+
+        return `<div class="side-comments-wrap">
+            <div class="media-area relative">${imageBlock}</div>
+            <div class="side-comments" data-post-id="${escapeHTML(postId)}" data-img-url="${escapeHTML(urlKey)}">
+                ${buildSideCommentsHTML(post, urlKey)}
             </div>
         </div>`;
     }
@@ -776,23 +794,28 @@ const auth = getAuth(app);
 
         if (images.length === 1) {
             const img = images[0];
-            const comments = getImageComments(post, img.url);
-            const commentsHtml = comments.length ? `<div class="mt-2 pt-2 border-t border-slate-700/40"><div class="inline-comments-list space-y-1.5">${buildInlineCommentsHTML(post, img.url)}</div></div>` : '';
-            return `${buildImageCell(post, img, { wrapperClass: 'relative w-full', imgClass: 'w-full max-h-[320px] object-contain' })}
-                <div class="mt-2">
-                    <form class="inline-comment-form flex items-center gap-2" data-post-id="${escapeHTML(post.id)}" data-img-url="${escapeHTML(img.url)}">
-                        <input type="text" maxlength="280" placeholder="Escreva um comentário..." class="inline-comment-input flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-slate-900/70 border border-slate-700/80 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500">
-                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-600 text-slate-200 hover:text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-paper-plane text-[10px]"></i></button>
-                    </form>${commentsHtml}
-                </div>`;
+            return `<div class="mt-1">
+                ${buildImageCell(post, img, { wrapperClass: 'relative w-full', imgClass: 'w-full max-h-[320px] object-contain' })}
+                <form class="inline-comment-form flex items-center gap-2 mt-2" data-post-id="${escapeHTML(post.id)}" data-img-url="${escapeHTML(img.url)}">
+                    <input type="text" maxlength="280" placeholder="Escreva um comentário..."
+                        class="inline-comment-input flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-slate-900/70 border border-slate-700/80 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-600 text-slate-200 hover:text-white text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                    </button>
+                </form>
+            </div>`;
         }
 
         if (images.length === 2) {
-            return `<div class="grid grid-cols-2 gap-1.5">${images.map(img => buildImageCell(post, img, { wrapperClass: 'relative aspect-square', imgClass: 'w-full h-full object-cover' })).join('')}</div>`;
+            return `<div class="grid grid-cols-2 gap-2">
+                ${images.map(img => buildImageCell(post, img, { wrapperClass: 'relative aspect-square', imgClass: 'w-full h-full object-cover', showSideComments: false })).join('')}
+            </div>`;
         }
 
         if (images.length === 3) {
-            return `<div class="grid grid-cols-3 gap-1.5">${images.map(img => buildImageCell(post, img, { wrapperClass: 'relative aspect-square', imgClass: 'w-full h-full object-cover' })).join('')}</div>`;
+            return `<div class="grid grid-cols-3 gap-2">
+                ${images.map(img => buildImageCell(post, img, { wrapperClass: 'relative aspect-square', imgClass: 'w-full h-full object-cover', showSideComments: false })).join('')}
+            </div>`;
         }
 
         const firstFour = images.slice(0, 4);
@@ -804,12 +827,15 @@ const auth = getAuth(app);
                         <img src="${escapeHTML(img.url)}" alt="Imagem" loading="lazy" data-lightbox-src="${escapeHTML(img.url)}"
                             onerror="this.onerror=null; this.src='https://placehold.co/600x600/1e293b/94a3b8?text=Imagem';"
                             class="lightbox-trigger w-full h-full object-cover media-hover cursor-zoom-in">
-                        <div class="absolute inset-0 bg-slate-950/65 flex items-center justify-center pointer-events-none"><span class="text-white text-lg font-extrabold drop-shadow">+${remaining}</span></div>
-                    </div></div>`;
+                        <div class="absolute inset-0 bg-slate-950/65 flex items-center justify-center pointer-events-none">
+                            <span class="text-white text-lg font-extrabold drop-shadow">+${remaining}</span>
+                        </div>
+                    </div>
+                </div>`;
             }
-            return buildImageCell(post, img, { wrapperClass: 'relative aspect-square', imgClass: 'w-full h-full object-cover' });
+            return buildImageCell(post, img, { wrapperClass: 'relative aspect-square', imgClass: 'w-full h-full object-cover', showSideComments: false });
         }).join('');
-        return `<div class="grid grid-cols-2 gap-1.5">${cells}</div>`;
+        return `<div class="grid grid-cols-2 gap-2">${cells}</div>`;
     }
 
     function buildFeedHTML() {
@@ -900,6 +926,11 @@ const auth = getAuth(app);
             });
         });
 
+        // Listeners dos balões laterais
+        document.querySelectorAll('.side-comments').forEach(el => {
+            attachSideCommentListeners(el, el.dataset.postId, el.dataset.imgUrl);
+        });
+
         document.querySelectorAll('.lightbox-trigger').forEach(img => {
             img.addEventListener('click', (e) => {
                 e.preventDefault(); e.stopPropagation();
@@ -948,7 +979,6 @@ const auth = getAuth(app);
         const registerTab = document.getElementById('tab-register');
         const regFields = document.getElementById('register-only-fields');
         const submitLabel = document.getElementById('auth-submit-label');
-
         if (mode === 'login') {
             loginTab.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold bg-sky-600 text-white transition cursor-pointer';
             registerTab.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
@@ -959,10 +989,10 @@ const auth = getAuth(app);
             loginTab.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
             regFields.classList.remove('hidden');
             submitLabel.textContent = 'Cadastrar';
+            generateCaptcha();
         }
     }
 
-    // ---- URLs de imagem ----
     function addImageUrlField(value = '') {
         const list = document.getElementById('image-url-list');
         const row = document.createElement('div');
@@ -976,11 +1006,9 @@ const auth = getAuth(app);
             else row.querySelector('.image-url-input').value = '';
         });
     }
-
     function getImageUrlValues() {
         return Array.from(document.querySelectorAll('.image-url-input')).map(inp => inp.value.trim()).filter(Boolean);
     }
-
     function resetImageUrlFields() {
         document.getElementById('image-url-list').innerHTML = '';
         addImageUrlField('');
@@ -998,6 +1026,24 @@ const auth = getAuth(app);
             else { input.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye'); }
         });
 
+        document.getElementById('captcha-refresh').addEventListener('click', generateCaptcha);
+
+        // Esqueci a senha
+        document.getElementById('forgot-password-btn').addEventListener('click', async () => {
+            const email = document.getElementById('auth-email').value.trim();
+            if (!email) { showToast('Digite seu e-mail primeiro para recuperar a senha.', 'error'); return; }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showToast('E-mail de redefinição enviado! Verifique sua caixa de entrada.', 'success');
+            } catch (err) {
+                console.error(err);
+                const msg = err.code === 'auth/user-not-found' ? 'E-mail não cadastrado.'
+                    : err.code === 'auth/invalid-email' ? 'E-mail inválido.'
+                    : 'Erro ao enviar e-mail de redefinição.';
+                showToast(msg, 'error');
+            }
+        });
+
         // Auth submit
         document.getElementById('auth-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -1006,6 +1052,7 @@ const auth = getAuth(app);
 
             try {
                 if (authMode === 'register') {
+                    if (!validateCaptcha()) return;
                     const nickname = document.getElementById('auth-nickname').value.trim();
                     const age = parseInt(document.getElementById('auth-age').value, 10);
                     const gender = document.getElementById('auth-gender').value;
@@ -1013,13 +1060,7 @@ const auth = getAuth(app);
                     if (password.length < 6) { showToast('Senha deve ter no mínimo 6 caracteres.', 'error'); return; }
 
                     const cred = await createUserWithEmailAndPassword(auth, email, password);
-                    const profile = {
-                        uid: cred.user.uid,
-                        nickname,
-                        age,
-                        gender,
-                        color: getColorForUser(nickname)
-                    };
+                    const profile = { uid: cred.user.uid, nickname, age, gender, color: getColorForUser(nickname) };
                     currentUser = profile;
                     localStorage.setItem('cdi_profile_' + cred.user.uid, JSON.stringify(profile));
                     syncAuthUI();
@@ -1027,16 +1068,14 @@ const auth = getAuth(app);
                 } else {
                     const cred = await signInWithEmailAndPassword(auth, email, password);
                     const saved = localStorage.getItem('cdi_profile_' + cred.user.uid);
-                    if (saved) {
-                        currentUser = JSON.parse(saved);
-                    } else {
-                        // Perfil não encontrado localmente: pede nickname
-                        const nickname = document.getElementById('auth-nickname').value.trim() || email.split('@')[0];
+                    if (saved) currentUser = JSON.parse(saved);
+                    else {
+                        const nickname = email.split('@')[0];
                         currentUser = { uid: cred.user.uid, nickname, age: 0, gender: 'Não informado', color: getColorForUser(nickname) };
                         localStorage.setItem('cdi_profile_' + cred.user.uid, JSON.stringify(currentUser));
                     }
                     syncAuthUI();
-                    showToast(`Bem-vindo(a) de volta!`, 'success');
+                    showToast('Bem-vindo(a) de volta!', 'success');
                 }
             } catch (err) {
                 console.error(err);
@@ -1050,8 +1089,7 @@ const auth = getAuth(app);
 
         document.getElementById('logout-btn').addEventListener('click', async () => {
             await signOut(auth);
-            currentUser = null;
-            posts = [];
+            currentUser = null; posts = [];
             syncAuthUI();
             showToast('Você saiu da sua conta.', 'info');
         });
@@ -1060,26 +1098,15 @@ const auth = getAuth(app);
         document.getElementById('post-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!currentUser) { showToast('Faça login para publicar.', 'error'); return; }
-
             const caption = document.getElementById('post-caption').value.trim();
             const urls = getImageUrlValues();
             const media = urls.map(url => ({ type: 'image', url }));
             if (!media.length) { showToast('Adicione pelo menos uma URL de imagem.', 'error'); return; }
-
             const newPost = {
-                uid: currentUser.uid,
-                author: currentUser.nickname,
-                age: currentUser.age,
-                gender: currentUser.gender,
-                color: currentUser.color,
-                time: `Hoje, ${getTimeNow()}`,
-                caption,
-                media,
-                reactions: {},
-                userReactions: {},
-                imageLikes: {},
-                imageUserLikes: {},
-                imageComments: {},
+                uid: currentUser.uid, author: currentUser.nickname, age: currentUser.age,
+                gender: currentUser.gender, color: currentUser.color,
+                time: `Hoje, ${getTimeNow()}`, caption, media,
+                reactions: {}, userReactions: {}, imageLikes: {}, imageUserLikes: {}, imageComments: {},
                 createdAt: serverTimestamp()
             };
             try {
@@ -1087,10 +1114,7 @@ const auth = getAuth(app);
                 document.getElementById('post-caption').value = '';
                 resetImageUrlFields();
                 showToast('Publicação enviada!', 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('Erro ao publicar. Verifique as regras.', 'error');
-            }
+            } catch (err) { console.error(err); showToast('Erro ao publicar. Verifique as regras.', 'error'); }
         });
 
         document.getElementById('add-image-url-btn').addEventListener('click', () => addImageUrlField(''));
@@ -1111,16 +1135,20 @@ const auth = getAuth(app);
         });
         document.getElementById('lightbox-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); openLightboxMenu(); });
         document.getElementById('lightbox-report-option').addEventListener('click', (e) => { e.stopPropagation(); closeLightboxMenu(); reportPost(lightboxPostId); });
-        document.getElementById('lightbox-delete-image-option').addEventListener('click', (e) => { e.stopPropagation(); closeLightboxMenu(); deleteImageFromPost(lightboxPostId, lightboxItems[lightboxIndex].url); });
-        document.getElementById('lightbox-delete-post-option').addEventListener('click', (e) => { e.stopPropagation(); closeLightboxMenu(); deletePost(lightboxPostId); });
+        document.getElementById('lightbox-delete-image-option').addEventListener('click', (e) => {
+            e.stopPropagation(); closeLightboxMenu();
+            if (lightboxPostId && lightboxItems[lightboxIndex]) deleteImageFromPost(lightboxPostId, lightboxItems[lightboxIndex].url);
+        });
 
         document.addEventListener('click', (e) => {
             const menu = document.getElementById('lightbox-menu');
             const wrap = document.getElementById('lightbox-menu-wrap');
-            if (!menu || menu.classList.contains('hidden')) return;
-            if (wrap && wrap.contains(e.target)) return;
-            closeLightboxMenu();
-            document.querySelectorAll('.post-menu').forEach(m => m.classList.add('hidden'));
+            if (menu && !menu.classList.contains('hidden')) {
+                if (!(wrap && wrap.contains(e.target))) closeLightboxMenu();
+            }
+            if (!e.target.closest('.post-menu-wrap')) {
+                document.querySelectorAll('.post-menu').forEach(m => m.classList.add('hidden'));
+            }
         });
 
         document.getElementById('lightbox-zoom-in').addEventListener('click', (e) => { e.stopPropagation(); setZoom(zoomScale + ZOOM_STEP); });
@@ -1159,7 +1187,7 @@ const auth = getAuth(app);
             else if (e.key === '0') resetZoom();
         });
 
-        // Modal comentários
+        // Modal de comentários
         document.getElementById('comment-modal-close').addEventListener('click', closeCommentModal);
         document.getElementById('comment-modal').addEventListener('click', (e) => { if (e.target.id === 'comment-modal') closeCommentModal(); });
         document.getElementById('comment-modal-form').addEventListener('submit', (e) => {
@@ -1174,29 +1202,23 @@ const auth = getAuth(app);
         addImageUrlField('');
     }
 
-    // ---- Inicialização ----
     onAuthStateChanged(auth, (user) => {
         if (user) {
             const saved = localStorage.getItem('cdi_profile_' + user.uid);
-            if (saved) {
-                currentUser = JSON.parse(saved);
-                syncAuthUI();
-            } else {
-                // Usuário logado mas sem perfil local: usa email como nickname
+            if (saved) { currentUser = JSON.parse(saved); syncAuthUI(); }
+            else {
                 const nickname = user.email ? user.email.split('@')[0] : 'Usuário';
                 currentUser = { uid: user.uid, nickname, age: 0, gender: 'Não informado', color: getColorForUser(nickname) };
                 localStorage.setItem('cdi_profile_' + user.uid, JSON.stringify(currentUser));
                 syncAuthUI();
             }
-        } else {
-            currentUser = null;
-            syncAuthUI();
-        }
+        } else { currentUser = null; syncAuthUI(); }
     });
 
     window.addEventListener('DOMContentLoaded', () => {
         bindEvents();
         setAuthMode('login');
+        generateCaptcha();
     });
 })();
 </script>
