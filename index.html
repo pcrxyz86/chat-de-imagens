@@ -65,7 +65,35 @@
         .side-comment-bubble .sc-del:hover { color: #fb7185; }
         .side-comments-empty { font-size: 10px; color: #64748b; padding: 4px; text-align: center; }
 
-        @media (max-width: 640px) {
+        /* Lightbox Facebook-style layout */
+        #lightbox.fb-layout #lightbox-viewport {
+            width: auto;
+            height: 100%;
+            flex: 1 1 auto;
+        }
+        #lightbox.fb-layout {
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+        }
+        #lightbox.fb-layout #lightbox-side-panel {
+            display: flex;
+            flex-direction: column;
+            width: 360px;
+            max-width: 40vw;
+            background: #0f172a;
+            border-left: 1px solid rgba(148, 163, 184, 0.16);
+            height: 100%;
+            overflow: hidden;
+        }
+        #lightbox-side-panel { display: none; }
+        #lightbox.fb-layout #lightbox-side-panel { display: flex; }
+        #lightbox.fb-layout #lightbox-counter { display: none; }
+
+        @media (max-width: 768px) {
+            #lightbox.fb-layout { flex-direction: column; }
+            #lightbox.fb-layout #lightbox-viewport { height: 50vh; width: 100%; }
+            #lightbox.fb-layout #lightbox-side-panel { width: 100%; max-width: 100%; height: 50vh; border-left: none; border-top: 1px solid rgba(148, 163, 184, 0.16); }
             .side-comments-wrap { flex-direction: column; }
             .side-comments-wrap .side-comments {
                 flex: 1 1 auto;
@@ -90,7 +118,7 @@
                 <i class="fa-solid fa-images text-2xl text-white"></i>
             </div>
             <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-100 to-cyan-200 bg-clip-text text-transparent">Chat de Imagens</h1>
-            <p class="text-sm text-slate-300 mt-1.5">Compartilhe fotos e links com a galera</p>
+            <p class="text-sm text-slate-300 mt-1.5">Compartilhe fotos, vídeos e links com a galera</p>
         </div>
 
         <div class="flex gap-2 mb-5">
@@ -219,22 +247,32 @@
         <div class="glass rounded-2xl p-4 sm:p-5 shadow-xl">
             <div class="flex items-center gap-2 mb-3.5">
                 <i class="fa-solid fa-circle-plus text-sky-400"></i>
-                <h2 class="text-base font-bold text-white">Postar Imagem por Link</h2>
+                <h2 class="text-base font-bold text-white">Postar Imagem, Vídeo ou Anúncio por Link</h2>
             </div>
 
             <form id="post-form" class="space-y-3.5">
-                <textarea id="post-caption" rows="2" placeholder="Escreva uma legenda sobre sua imagem..."
+                <textarea id="post-caption" rows="2" placeholder="Escreva uma legenda sobre seu conteúdo..."
                     class="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700/80 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm resize-none"></textarea>
 
                 <div id="image-url-list" class="space-y-2"></div>
-                <button type="button" id="add-image-url-btn"
-                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-plus"></i> Adicionar outra URL de imagem
-                </button>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="add-image-url-btn"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-image"></i> Adicionar URL de imagem
+                    </button>
+                    <button type="button" id="add-video-url-btn"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-purple-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-video"></i> Adicionar URL de vídeo
+                    </button>
+                    <button type="button" id="add-ad-url-btn"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-bullhorn"></i> Adicionar link de anúncio
+                    </button>
+                </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <span class="text-[11px] text-slate-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-image text-sky-400"></i> Cole links diretos de imagens (https://...)
+                        <i class="fa-solid fa-link text-sky-400"></i> Cole links diretos (imagem, vídeo ou anúncio)
                     </span>
                     <button type="submit"
                         class="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 shadow-lg shadow-sky-600/25 transition flex items-center gap-2 cursor-pointer">
@@ -249,7 +287,7 @@
 </div>
 
 <!-- ============ LIGHTBOX ============ -->
-<div id="lightbox" class="hidden fixed inset-0 z-[110] flex items-center justify-center">
+<div id="lightbox" class="hidden fixed inset-0 z-[110]">
     <div class="absolute top-0 left-0 right-0 p-3 sm:p-4 flex items-center justify-between z-20 pointer-events-none">
         <span id="lightbox-counter" class="pointer-events-auto text-xs sm:text-sm text-slate-300 bg-slate-900/80 border border-slate-700/70 px-3 py-1 rounded-full"></span>
         <div class="flex items-center gap-2 pointer-events-auto">
@@ -263,32 +301,50 @@
         </div>
     </div>
     <div id="lightbox-viewport"><img id="lightbox-img" src="" alt="Imagem ampliada" draggable="false"></div>
-    <button id="lightbox-prev" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-800/80 hover:bg-sky-600 text-white flex items-center justify-center shadow-lg cursor-pointer z-20"><i class="fa-solid fa-chevron-left"></i></button>
-    <button id="lightbox-next" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-800/80 hover:bg-sky-600 text-white flex items-center justify-center shadow-lg cursor-pointer z-20"><i class="fa-solid fa-chevron-right"></i></button>
-    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex flex-wrap items-center justify-center gap-2 px-2">
-        <button id="lightbox-like-btn" class="heart-btn px-4 py-2 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-2 text-sm font-semibold shadow-lg cursor-pointer transition">
-            <i class="fa-regular fa-heart text-lg"></i><span class="heart-label">Curtir</span>
-            <span id="lightbox-like-count" class="text-xs px-1.5 py-0.5 rounded-full bg-slate-900/70 text-slate-300">0</span>
-        </button>
-        <button id="lightbox-comment-btn" class="px-4 py-2 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-2 text-sm font-semibold shadow-lg cursor-pointer transition">
-            <i class="fa-regular fa-comment text-lg"></i><span>Comentários</span>
-            <span id="lightbox-comment-count" class="text-xs px-1.5 py-0.5 rounded-full bg-slate-900/70 text-slate-300">0</span>
-        </button>
-        <div id="lightbox-menu-wrap" class="relative">
-            <button id="lightbox-menu-btn" class="w-10 h-10 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center shadow-lg cursor-pointer"><i class="fa-solid fa-ellipsis-vertical"></i></button>
-            <div id="lightbox-menu" class="hidden absolute bottom-12 right-0 w-52 glass rounded-xl shadow-2xl overflow-hidden">
-                <button id="lightbox-report-option" class="w-full px-3 py-2.5 text-left text-xs font-semibold text-slate-200 hover:bg-rose-600 hover:text-white flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-flag text-[11px]"></i><span>Denunciar imagem</span></button>
-                <button id="lightbox-delete-image-option" class="hidden w-full px-3 py-2.5 text-left text-xs font-semibold text-slate-200 hover:bg-rose-600 hover:text-white flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-image text-[11px]"></i><span>Excluir esta imagem</span></button>
+    <div id="lightbox-side-panel">
+        <div class="px-4 py-3 border-b border-slate-700/60 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div id="lightbox-author-avatar" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-slate-950 text-xs shrink-0"></div>
+                <div>
+                    <div id="lightbox-author-name" class="font-bold text-sm text-white"></div>
+                    <div id="lightbox-author-time" class="text-[10px] text-slate-400"></div>
+                </div>
             </div>
         </div>
+        <div id="lightbox-caption" class="px-4 py-2 text-sm text-slate-200 border-b border-slate-700/40"></div>
+        <div class="px-4 py-2 flex items-center gap-4 border-b border-slate-700/40">
+            <button id="lightbox-like-btn" class="heart-btn flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-rose-300 cursor-pointer">
+                <i class="fa-regular fa-heart text-base"></i><span class="heart-label">Curtir</span>
+                <span id="lightbox-like-count" class="text-[11px] px-1.5 py-0.5 rounded-full bg-slate-900/70 text-slate-300">0</span>
+            </button>
+            <button id="lightbox-comment-btn" class="flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-sky-300 cursor-pointer">
+                <i class="fa-regular fa-comment text-base"></i><span>Comentários</span>
+                <span id="lightbox-comment-count" class="text-[11px] px-1.5 py-0.5 rounded-full bg-slate-900/70 text-slate-300">0</span>
+            </button>
+            <div id="lightbox-menu-wrap" class="relative ml-auto">
+                <button id="lightbox-menu-btn" class="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center shadow-lg cursor-pointer"><i class="fa-solid fa-ellipsis-vertical text-xs"></i></button>
+                <div id="lightbox-menu" class="hidden absolute bottom-10 right-0 w-52 glass rounded-xl shadow-2xl overflow-hidden">
+                    <button id="lightbox-report-option" class="w-full px-3 py-2.5 text-left text-xs font-semibold text-slate-200 hover:bg-rose-600 hover:text-white flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-flag text-[11px]"></i><span>Denunciar</span></button>
+                    <button id="lightbox-delete-image-option" class="hidden w-full px-3 py-2.5 text-left text-xs font-semibold text-slate-200 hover:bg-rose-600 hover:text-white flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-trash text-[11px]"></i><span>Excluir esta mídia</span></button>
+                </div>
+            </div>
+        </div>
+        <div id="lightbox-comments-list" class="flex-1 overflow-y-auto px-4 py-3 space-y-2"></div>
+        <form id="lightbox-comment-form" class="p-3 border-t border-slate-700/60 bg-slate-900/60 flex items-center gap-2">
+            <input type="text" id="lightbox-comment-input" maxlength="280" placeholder="Escreva um comentário..."
+                class="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white text-sm font-semibold flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-paper-plane text-xs"></i><span>Enviar</span></button>
+        </form>
     </div>
+    <button id="lightbox-prev" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-800/80 hover:bg-sky-600 text-white flex items-center justify-center shadow-lg cursor-pointer z-20"><i class="fa-solid fa-chevron-left"></i></button>
+    <button id="lightbox-next" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-800/80 hover:bg-sky-600 text-white flex items-center justify-center shadow-lg cursor-pointer z-20"><i class="fa-solid fa-chevron-right"></i></button>
 </div>
 
 <!-- ============ MODAL DE COMENTÁRIOS ============ -->
 <div id="comment-modal" class="hidden fixed inset-0 z-[115] items-center justify-center p-4" style="background: rgba(2,6,23,0.85);">
     <div class="w-full max-w-lg max-h-[80vh] glass rounded-2xl shadow-2xl flex flex-col overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-700/60 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-comments text-sky-400"></i>Comentários desta imagem</h3>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-comments text-sky-400"></i>Comentários desta mídia</h3>
             <button id="comment-modal-close" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark text-sm"></i></button>
         </div>
         <div id="comment-modal-list" class="flex-1 overflow-y-auto px-4 py-3 space-y-2"></div>
@@ -341,6 +397,11 @@ const auth = getAuth(app);
     let zoomScale = 1, panX = 0, panY = 0;
     let isDragging = false, dragStartX = 0, dragStartY = 0, dragStartPanX = 0, dragStartPanY = 0;
     const MIN_ZOOM = 1, MAX_ZOOM = 5, ZOOM_STEP = 0.5;
+
+    // Touch zoom state
+    let touchStartDist = 0, touchStartScale = 1;
+    let touchStartX = 0, touchStartY = 0, touchStartPanX = 0, touchStartPanY = 0;
+    let isTouchPanning = false;
 
     let captchaA = 0, captchaB = 0, captchaOp = '+', captchaAnswer = 0;
 
@@ -406,27 +467,25 @@ const auth = getAuth(app);
         return true;
     }
 
-    function ensureImageStructures(post) {
-        if (!post.imageLikes) post.imageLikes = {};
-        if (!post.imageUserLikes) post.imageUserLikes = {};
-        if (!post.imageComments) post.imageComments = {};
+    function ensureMediaStructures(post) {
+        if (!post.mediaLikes) post.mediaLikes = {};
+        if (!post.mediaUserLikes) post.mediaUserLikes = {};
+        if (!post.mediaComments) post.mediaComments = {};
         (post.media || []).forEach(m => {
-            if (m.type === 'image') {
-                const key = mediaKey(m.url);
-                if (typeof post.imageLikes[key] !== 'number') post.imageLikes[key] = 0;
-                if (!post.imageUserLikes[key]) post.imageUserLikes[key] = {};
-                if (!post.imageComments[key]) post.imageComments[key] = [];
-            }
+            const key = mediaKey(m.url);
+            if (typeof post.mediaLikes[key] !== 'number') post.mediaLikes[key] = 0;
+            if (!post.mediaUserLikes[key]) post.mediaUserLikes[key] = {};
+            if (!post.mediaComments[key]) post.mediaComments[key] = [];
         });
     }
-    function isImageLikedByUser(post, url) {
-        if (!post || !post.imageUserLikes) return false;
-        const map = post.imageUserLikes[mediaKey(url)] || {};
+    function isMediaLikedByUser(post, url) {
+        if (!post || !post.mediaUserLikes) return false;
+        const map = post.mediaUserLikes[mediaKey(url)] || {};
         return !!map[currentUser ? currentUser.uid : '__anon__'];
     }
-    function getImageLikeCount(post, url) { return (post?.imageLikes?.[mediaKey(url)]) || 0; }
-    function getImageComments(post, url) { return post?.imageComments?.[mediaKey(url)] || []; }
-    function getImageCommentCount(post, url) { return getImageComments(post, url).length; }
+    function getMediaLikeCount(post, url) { return (post?.mediaLikes?.[mediaKey(url)]) || 0; }
+    function getMediaComments(post, url) { return post?.mediaComments?.[mediaKey(url)] || []; }
+    function getMediaCommentCount(post, url) { return getMediaComments(post, url).length; }
 
     function subscribeToPosts() {
         const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
@@ -437,11 +496,11 @@ const auth = getAuth(app);
                     id: d.id, uid: data.uid, author: data.author, age: data.age, gender: data.gender,
                     color: data.color, time: data.time, caption: data.caption,
                     media: data.media || [], reactions: data.reactions || {},
-                    userReactions: data.userReactions || {}, imageLikes: data.imageLikes || {},
-                    imageUserLikes: data.imageUserLikes || {}, imageComments: data.imageComments || {}
+                    userReactions: data.userReactions || {}, mediaLikes: data.mediaLikes || {},
+                    mediaUserLikes: data.mediaUserLikes || {}, mediaComments: data.mediaComments || {}
                 };
             });
-            posts.forEach(p => ensureImageStructures(p));
+            posts.forEach(p => ensureMediaStructures(p));
             renderFeed();
             if (lightboxPostId && !posts.find(p => p.id === lightboxPostId)) closeLightbox();
             else if (lightboxPostId) updateLightbox();
@@ -488,47 +547,47 @@ const auth = getAuth(app);
         } catch (e) { handleFirestoreError('toggleReaction', e); }
     }
 
-    async function toggleImageLike(postId, url) {
-        if (!currentUser) { showToast('Entre para curtir imagens.', 'error'); return; }
+    async function toggleMediaLike(postId, url) {
+        if (!currentUser) { showToast('Entre para curtir.', 'error'); return; }
         const post = posts.find(p => p.id === postId);
         if (!post) return;
         const key = mediaKey(url);
-        const liked = isImageLikedByUser(post, url);
+        const liked = isMediaLikedByUser(post, url);
         try {
             await updateDoc(doc(db, 'posts', postId), {
-                [`imageLikes.${key}`]: increment(liked ? -1 : 1),
-                [`imageUserLikes.${key}.${currentUser.uid}`]: !liked
+                [`mediaLikes.${key}`]: increment(liked ? -1 : 1),
+                [`mediaUserLikes.${key}.${currentUser.uid}`]: !liked
             });
-        } catch (e) { handleFirestoreError('toggleImageLike', e); }
+        } catch (e) { handleFirestoreError('toggleMediaLike', e); }
     }
 
-    async function addImageComment(postId, url, text) {
+    async function addMediaComment(postId, url, text) {
         if (!currentUser) { showToast('Entre para comentar.', 'error'); return; }
         const clean = (text || '').trim();
         if (!clean) return;
         const key = mediaKey(url);
         try {
             await updateDoc(doc(db, 'posts', postId), {
-                [`imageComments.${key}`]: arrayUnion({
+                [`mediaComments.${key}`]: arrayUnion({
                     author: currentUser.nickname, uid: currentUser.uid, color: currentUser.color,
                     text: clean, time: getTimeNow(),
                     id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)
                 })
             });
-        } catch (e) { handleFirestoreError('addImageComment', e); }
+        } catch (e) { handleFirestoreError('addMediaComment', e); }
     }
 
-    async function deleteImageComment(postId, url, commentId) {
+    async function deleteMediaComment(postId, url, commentId) {
         const post = posts.find(p => p.id === postId);
         const key = mediaKey(url);
-        const comment = post?.imageComments?.[key]?.find(c => c.id === commentId);
+        const comment = post?.mediaComments?.[key]?.find(c => c.id === commentId);
         if (!comment) return;
         if (!currentUser || comment.uid !== currentUser.uid) {
             showToast('Você só pode excluir seus próprios comentários.', 'error'); return;
         }
         try {
-            await updateDoc(doc(db, 'posts', postId), { [`imageComments.${key}`]: arrayRemove(comment) });
-        } catch (e) { handleFirestoreError('deleteImageComment', e); }
+            await updateDoc(doc(db, 'posts', postId), { [`mediaComments.${key}`]: arrayRemove(comment) });
+        } catch (e) { handleFirestoreError('deleteMediaComment', e); }
     }
 
     async function deletePost(postId) {
@@ -541,30 +600,30 @@ const auth = getAuth(app);
         catch (e) { handleFirestoreError('deletePost', e); }
     }
 
-    async function deleteImageFromPost(postId, imgUrl) {
-        if (!currentUser) { showToast('Entre para excluir imagens.', 'error'); return; }
+    async function deleteMediaFromPost(postId, mediaUrl) {
+        if (!currentUser) { showToast('Entre para excluir mídias.', 'error'); return; }
         const post = posts.find(p => p.id === postId);
         if (!post) return;
-        if (post.uid !== currentUser.uid) { showToast('Você só pode excluir imagens das suas postagens.', 'error'); return; }
-        if (!window.confirm('Excluir esta imagem da postagem?')) return;
-        const mediaIdx = (post.media || []).findIndex(m => m.type === 'image' && m.url === imgUrl);
+        if (post.uid !== currentUser.uid) { showToast('Você só pode excluir mídias das suas postagens.', 'error'); return; }
+        if (!window.confirm('Excluir esta mídia da postagem?')) return;
+        const mediaIdx = (post.media || []).findIndex(m => m.url === mediaUrl);
         if (mediaIdx < 0) return;
         const newMedia = post.media.filter((m, i) => i !== mediaIdx);
-        const key = mediaKey(imgUrl);
+        const key = mediaKey(mediaUrl);
         try {
             if (newMedia.length === 0) {
                 await deleteDoc(doc(db, 'posts', postId));
-                closeLightbox(); showToast('Imagem excluída e postagem vazia removida.', 'success');
+                closeLightbox(); showToast('Mídia excluída e postagem vazia removida.', 'success');
             } else {
                 await updateDoc(doc(db, 'posts', postId), {
                     media: newMedia,
-                    [`imageLikes.${key}`]: null,
-                    [`imageUserLikes.${key}`]: null,
-                    [`imageComments.${key}`]: null
+                    [`mediaLikes.${key}`]: null,
+                    [`mediaUserLikes.${key}`]: null,
+                    [`mediaComments.${key}`]: null
                 });
-                showToast('Imagem excluída.', 'success');
+                showToast('Mídia excluída.', 'success');
             }
-        } catch (e) { handleFirestoreError('deleteImageFromPost', e); }
+        } catch (e) { handleFirestoreError('deleteMediaFromPost', e); }
     }
 
     async function reportPost(postId) {
@@ -574,31 +633,109 @@ const auth = getAuth(app);
         } catch (e) { handleFirestoreError('reportPost', e); }
     }
 
+    // Open lightbox for image/video only (ads open external)
     function openLightbox(items, startIndex, postId) {
         if (!items || !items.length) return;
         lightboxItems = items;
         lightboxIndex = Math.max(0, Math.min(startIndex || 0, items.length - 1));
         lightboxPostId = postId || null;
         resetZoom();
-        document.getElementById('lightbox').classList.remove('hidden');
+        const lb = document.getElementById('lightbox');
+        lb.classList.remove('hidden');
+        lb.classList.add('fb-layout');
         document.body.style.overflow = 'hidden';
         updateLightbox();
     }
     function updateLightbox() {
+        const current = lightboxItems[lightboxIndex];
         const img = document.getElementById('lightbox-img');
         const counter = document.getElementById('lightbox-counter');
         const prevBtn = document.getElementById('lightbox-prev');
         const nextBtn = document.getElementById('lightbox-next');
-        const current = lightboxItems[lightboxIndex];
-        img.src = current ? current.url : '';
+        if (!current) return;
+
+        // Handle video vs image
+        if (current.type === 'video') {
+            img.style.display = 'none';
+            let videoEl = document.getElementById('lightbox-video');
+            if (!videoEl) {
+                videoEl = document.createElement('video');
+                videoEl.id = 'lightbox-video';
+                videoEl.controls = true;
+                videoEl.style.cssText = 'max-width:94vw;max-height:84vh;outline:none;';
+                document.getElementById('lightbox-viewport').appendChild(videoEl);
+            }
+            videoEl.style.display = '';
+            videoEl.src = current.url;
+            videoEl.load();
+        } else {
+            img.style.display = '';
+            const videoEl = document.getElementById('lightbox-video');
+            if (videoEl) { videoEl.style.display = 'none'; videoEl.pause(); videoEl.src = ''; }
+            img.src = current.url;
+        }
+
         counter.textContent = `${lightboxIndex + 1} / ${lightboxItems.length}`;
         const multi = lightboxItems.length > 1;
         prevBtn.classList.toggle('hidden', !multi);
         nextBtn.classList.toggle('hidden', !multi);
         resetZoom();
+        updateLightboxSidePanel();
         updateLightboxLikeButton();
         updateLightboxCommentButton();
     }
+
+    function updateLightboxSidePanel() {
+        const post = posts.find(p => p.id === lightboxPostId);
+        if (!post) return;
+        const avatar = document.getElementById('lightbox-author-avatar');
+        const name = document.getElementById('lightbox-author-name');
+        const time = document.getElementById('lightbox-author-time');
+        const caption = document.getElementById('lightbox-caption');
+        const color = post.color || getColorForUser(post.author);
+        avatar.style.backgroundColor = color;
+        avatar.textContent = post.author.charAt(0).toUpperCase();
+        name.textContent = post.author;
+        name.style.color = color;
+        time.textContent = post.time || '';
+        caption.textContent = post.caption || '';
+        caption.style.display = post.caption ? '' : 'none';
+
+        // Delete option visibility
+        const deleteOpt = document.getElementById('lightbox-delete-image-option');
+        const isAuthor = currentUser && post.uid === currentUser.uid;
+        deleteOpt.classList.toggle('hidden', !isAuthor);
+
+        renderLightboxComments();
+    }
+
+    function renderLightboxComments() {
+        const listEl = document.getElementById('lightbox-comments-list');
+        const post = posts.find(p => p.id === lightboxPostId);
+        const current = lightboxItems[lightboxIndex];
+        if (!post || !current) { listEl.innerHTML = ''; return; }
+        const comments = getMediaComments(post, current.url);
+        if (!comments.length) {
+            listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhum comentário ainda. Seja o primeiro!</p>`;
+            return;
+        }
+        listEl.innerHTML = comments.map(c => {
+            const color = c.color || getColorForUser(c.author);
+            const canDelete = currentUser && c.uid === currentUser.uid;
+            return `<div class="flex items-start gap-2">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-slate-950 text-[11px] shrink-0" style="background-color:${color};">${escapeHTML(c.author.charAt(0).toUpperCase())}</div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1.5"><span class="font-bold text-xs" style="color:${color};">${escapeHTML(c.author)}</span><span class="text-[10px] text-slate-500">${escapeHTML(c.time || '')}</span></div>
+                    <p class="text-xs text-slate-200 break-words">${escapeHTML(c.text)}</p>
+                </div>
+                ${canDelete ? `<button type="button" class="comment-delete-btn text-slate-500 hover:text-rose-400 p-1 cursor-pointer" data-comment-id="${escapeHTML(c.id)}"><i class="fa-solid fa-trash text-[10px]"></i></button>` : ''}
+            </div>`;
+        }).join('');
+        listEl.querySelectorAll('.comment-delete-btn').forEach(btn => {
+            btn.addEventListener('click', () => deleteMediaComment(lightboxPostId, current.url, btn.dataset.commentId));
+        });
+    }
+
     function updateLightboxLikeButton() {
         const btn = document.getElementById('lightbox-like-btn');
         const label = btn.querySelector('.heart-label');
@@ -609,8 +746,8 @@ const auth = getAuth(app);
         if (!post) { btn.classList.add('hidden'); return; }
         btn.classList.remove('hidden');
         const url = lightboxItems[lightboxIndex].url;
-        const liked = isImageLikedByUser(post, url);
-        const count = getImageLikeCount(post, url);
+        const liked = isMediaLikedByUser(post, url);
+        const count = getMediaLikeCount(post, url);
         countEl.textContent = String(count);
         if (liked) { btn.classList.add('active'); icon.classList.remove('fa-regular'); icon.classList.add('fa-solid'); label.textContent = 'Curtido'; }
         else { btn.classList.remove('active'); icon.classList.remove('fa-solid'); icon.classList.add('fa-regular'); label.textContent = 'Curtir'; }
@@ -622,11 +759,17 @@ const auth = getAuth(app);
         const post = posts.find(p => p.id === lightboxPostId);
         if (!post) { btn.classList.add('hidden'); return; }
         btn.classList.remove('hidden');
-        countEl.textContent = String(getImageCommentCount(post, lightboxItems[lightboxIndex].url));
+        countEl.textContent = String(getMediaCommentCount(post, lightboxItems[lightboxIndex].url));
     }
+
     function closeLightbox() {
-        document.getElementById('lightbox').classList.add('hidden');
-        document.getElementById('lightbox-img').src = '';
+        const lb = document.getElementById('lightbox');
+        lb.classList.add('hidden');
+        lb.classList.remove('fb-layout');
+        const img = document.getElementById('lightbox-img');
+        img.src = '';
+        const videoEl = document.getElementById('lightbox-video');
+        if (videoEl) { videoEl.pause(); videoEl.src = ''; videoEl.style.display = 'none'; }
         lightboxItems = []; lightboxIndex = 0; lightboxPostId = null;
         closeLightboxMenu(); resetZoom();
         document.body.style.overflow = '';
@@ -637,6 +780,7 @@ const auth = getAuth(app);
     function applyZoomTransform() {
         const img = document.getElementById('lightbox-img');
         const levelEl = document.getElementById('lightbox-zoom-level');
+        if (!img) return;
         img.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
         if (levelEl) levelEl.textContent = Math.round(zoomScale * 100) + '%';
         img.classList.toggle('zoomed', zoomScale > 1);
@@ -646,6 +790,7 @@ const auth = getAuth(app);
         const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newScale));
         if (clamped === zoomScale) return;
         const img = document.getElementById('lightbox-img');
+        if (!img) return;
         const rect = img.getBoundingClientRect();
         if (anchorClientX != null && anchorClientY != null && clamped > 1) {
             const cx = anchorClientX - (rect.left + rect.width / 2);
@@ -688,7 +833,7 @@ const auth = getAuth(app);
         const listEl = document.getElementById('comment-modal-list');
         const post = posts.find(p => p.id === commentContext.postId);
         if (!post) { listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Postagem não encontrada.</p>`; return; }
-        const comments = getImageComments(post, commentContext.imgUrl);
+        const comments = getMediaComments(post, commentContext.imgUrl);
         if (!comments.length) { listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhum comentário ainda. Seja o primeiro!</p>`; return; }
         listEl.innerHTML = comments.map(c => {
             const color = c.color || getColorForUser(c.author);
@@ -703,13 +848,13 @@ const auth = getAuth(app);
             </div>`;
         }).join('');
         listEl.querySelectorAll('.comment-delete-btn').forEach(btn => {
-            btn.addEventListener('click', () => deleteImageComment(commentContext.postId, commentContext.imgUrl, btn.dataset.commentId));
+            btn.addEventListener('click', () => deleteMediaComment(commentContext.postId, commentContext.imgUrl, btn.dataset.commentId));
         });
         listEl.scrollTop = listEl.scrollHeight;
     }
 
     function buildSideCommentsHTML(post, url) {
-        const comments = getImageComments(post, url);
+        const comments = getMediaComments(post, url);
         if (!comments.length) return `<div class="side-comments-empty">Sem comentários</div>`;
         return comments.map(c => {
             const color = c.color || getColorForUser(c.author);
@@ -724,52 +869,79 @@ const auth = getAuth(app);
     }
     function attachSideCommentListeners(container, postId, url) {
         container.querySelectorAll('.comment-delete-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => { e.stopPropagation(); deleteImageComment(postId, url, btn.dataset.commentId); });
+            btn.addEventListener('click', (e) => { e.stopPropagation(); deleteMediaComment(postId, url, btn.dataset.commentId); });
         });
     }
 
-    function buildImageCell(post, item, opts = {}) {
+    function buildMediaCell(post, item, opts = {}) {
         const postId = post.id;
         const urlKey = item.url;
-        const liked = isImageLikedByUser(post, urlKey);
-        const count = getImageLikeCount(post, urlKey);
-        const commentCount = getImageCommentCount(post, urlKey);
+        const liked = isMediaLikedByUser(post, urlKey);
+        const count = getMediaLikeCount(post, urlKey);
+        const commentCount = getMediaCommentCount(post, urlKey);
         const imgClass = opts.imgClass || 'w-full h-full object-cover';
         const wrapperClass = opts.wrapperClass || 'relative aspect-square';
         const showSide = opts.showSideComments !== false;
+        const isVideo = item.type === 'video';
+        const isAd = item.type === 'ad';
 
         const likeBtn = `<button type="button"
                 class="mini-heart ${liked ? 'active' : ''} flex items-center gap-1 px-2 py-1 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 text-[10px] font-semibold text-slate-200 cursor-pointer"
-                data-post-id="${escapeHTML(postId)}" data-img-url="${escapeHTML(urlKey)}" title="Curtir esta imagem">
+                data-post-id="${escapeHTML(postId)}" data-img-url="${escapeHTML(urlKey)}" title="Curtir">
                 <i class="fa-${liked ? 'solid' : 'regular'} fa-heart text-[11px]"></i>
                 <span class="mini-heart-count">${count}</span>
             </button>`;
 
         const commentBtn = `<button type="button"
                 class="comment-count-btn ${commentCount > 0 ? 'active' : ''} flex items-center gap-1 px-2 py-1 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 text-[10px] font-semibold text-slate-200 cursor-pointer"
-                data-post-id="${escapeHTML(postId)}" data-img-url="${escapeHTML(urlKey)}" title="Comentários desta imagem">
+                data-post-id="${escapeHTML(postId)}" data-img-url="${escapeHTML(urlKey)}" title="Comentários">
                 <i class="fa-regular fa-comment text-[11px]"></i>
                 <span class="comment-count">${commentCount}</span>
             </button>`;
 
-        const imageBlock = `<div class="${wrapperClass}">
-            <div class="block overflow-hidden rounded-lg bg-slate-950/60 group flex items-center justify-center w-full h-full">
-                <img src="${escapeHTML(urlKey)}" alt="Imagem de ${escapeHTML(post.author)}" loading="lazy"
-                    data-lightbox-src="${escapeHTML(urlKey)}"
-                    onerror="this.onerror=null; this.src='https://placehold.co/600x600/1e293b/94a3b8?text=Imagem';"
-                    class="lightbox-trigger ${imgClass} media-hover cursor-zoom-in">
-            </div>
-            <div class="absolute bottom-1.5 left-1.5 z-10 flex items-center gap-1">
-                ${likeBtn}${commentBtn}
-            </div>
-        </div>`;
+        let mediaBlock;
+        if (isAd) {
+            mediaBlock = `<div class="${wrapperClass}">
+                <a href="${escapeHTML(urlKey)}" target="_blank" rel="noopener"
+                   class="block overflow-hidden rounded-lg bg-gradient-to-br from-amber-900/60 to-slate-900 border border-amber-500/40 p-4 w-full h-full flex flex-col items-center justify-center gap-2 hover:from-amber-800/60 transition">
+                    <i class="fa-solid fa-bullhorn text-amber-400 text-2xl"></i>
+                    <span class="text-xs font-bold text-amber-200 text-center break-all">Anúncio</span>
+                    <span class="text-[10px] text-amber-300/70 text-center break-all line-clamp-2">${escapeHTML(urlKey)}</span>
+                    <span class="mt-1 px-3 py-1 rounded-full bg-amber-600/80 text-white text-[10px] font-semibold">Abrir link →</span>
+                </a>
+            </div>`;
+        } else if (isVideo) {
+            mediaBlock = `<div class="${wrapperClass}">
+                <div class="block overflow-hidden rounded-lg bg-slate-950/60 group flex items-center justify-center w-full h-full relative">
+                    <video src="${escapeHTML(urlKey)}" controls preload="metadata"
+                        class="w-full h-full object-cover"
+                        onerror="this.onerror=null; this.outerHTML='<div class=\\'w-full h-full flex items-center justify-center text-xs text-slate-400\\'>Vídeo indisponível</div>';">
+                    </video>
+                </div>
+                <div class="absolute bottom-1.5 left-1.5 z-10 flex items-center gap-1">
+                    ${likeBtn}${commentBtn}
+                </div>
+            </div>`;
+        } else {
+            mediaBlock = `<div class="${wrapperClass}">
+                <div class="block overflow-hidden rounded-lg bg-slate-950/60 group flex items-center justify-center w-full h-full">
+                    <img src="${escapeHTML(urlKey)}" alt="Imagem de ${escapeHTML(post.author)}" loading="lazy"
+                        data-lightbox-src="${escapeHTML(urlKey)}"
+                        onerror="this.onerror=null; this.src='https://placehold.co/600x600/1e293b/94a3b8?text=Imagem';"
+                        class="lightbox-trigger ${imgClass} media-hover cursor-zoom-in">
+                </div>
+                <div class="absolute bottom-1.5 left-1.5 z-10 flex items-center gap-1">
+                    ${likeBtn}${commentBtn}
+                </div>
+            </div>`;
+        }
 
         if (!showSide) {
-            return `<div class="side-comments-wrap"><div class="media-area relative">${imageBlock}</div></div>`;
+            return `<div class="side-comments-wrap"><div class="media-area relative">${mediaBlock}</div></div>`;
         }
 
         return `<div class="side-comments-wrap">
-            <div class="media-area relative">${imageBlock}</div>
+            <div class="media-area relative">${mediaBlock}</div>
             <div class="side-comments" data-post-id="${escapeHTML(postId)}" data-img-url="${escapeHTML(urlKey)}">
                 ${buildSideCommentsHTML(post, urlKey)}
             </div>
@@ -777,58 +949,59 @@ const auth = getAuth(app);
     }
 
     function buildMediaHTML(post) {
-        const images = (post.media || []).filter(m => m.type === 'image');
-        if (!images.length) return '';
+        const items = post.media || [];
+        if (!items.length) return '';
 
-        if (images.length === 1) {
-            const img = images[0];
+        if (items.length === 1) {
+            const m = items[0];
+            const isAd = m.type === 'ad';
             return `<div class="mt-1">
-                ${buildImageCell(post, img, { wrapperClass: 'relative w-full', imgClass: 'w-full max-h-[320px] object-contain' })}
-                <form class="inline-comment-form flex items-center gap-2 mt-2" data-post-id="${escapeHTML(post.id)}" data-img-url="${escapeHTML(img.url)}">
+                ${buildMediaCell(post, m, { wrapperClass: 'relative w-full', imgClass: 'w-full max-h-[320px] object-contain' })}
+                ${!isAd ? `<form class="inline-comment-form flex items-center gap-2 mt-2" data-post-id="${escapeHTML(post.id)}" data-img-url="${escapeHTML(m.url)}">
                     <input type="text" maxlength="280" placeholder="Escreva um comentário..."
                         class="inline-comment-input flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-slate-900/70 border border-slate-700/80 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500">
                     <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-600 text-slate-200 hover:text-white text-xs font-semibold flex items-center gap-1 cursor-pointer">
                         <i class="fa-solid fa-paper-plane text-[10px]"></i>
                     </button>
-                </form>
+                </form>` : ''}
             </div>`;
         }
 
-        if (images.length === 2) {
+        if (items.length === 2) {
             return `<div class="grid grid-cols-2 gap-2">
-                ${images.map(img => buildImageCell(post, img, { wrapperClass: 'relative aspect-square', imgClass: 'w-full h-full object-cover', showSideComments: false })).join('')}
+                ${items.map(m => buildMediaCell(post, m, { wrapperClass: 'relative aspect-square', imgClass: 'w-full h-full object-cover', showSideComments: false })).join('')}
             </div>`;
         }
 
-        if (images.length === 3) {
+        if (items.length === 3) {
             return `<div class="grid grid-cols-3 gap-2">
-                ${images.map(img => buildImageCell(post, img, { wrapperClass: 'relative aspect-square', imgClass: 'w-full h-full object-cover', showSideComments: false })).join('')}
+                ${items.map(m => buildMediaCell(post, m, { wrapperClass: 'relative aspect-square', imgClass: 'w-full h-full object-cover', showSideComments: false })).join('')}
             </div>`;
         }
 
-        const firstFour = images.slice(0, 4);
-        const remaining = images.length - 4;
-        const cells = firstFour.map((img, idx) => {
+        const firstFour = items.slice(0, 4);
+        const remaining = items.length - 4;
+        const cells = firstFour.map((m, idx) => {
             if (idx === 3 && remaining > 0) {
                 return `<div class="relative aspect-square">
                     <div class="block overflow-hidden rounded-lg bg-slate-950/60 group flex items-center justify-center w-full h-full">
-                        <img src="${escapeHTML(img.url)}" alt="Imagem" loading="lazy" data-lightbox-src="${escapeHTML(img.url)}"
-                            onerror="this.onerror=null; this.src='https://placehold.co/600x600/1e293b/94a3b8?text=Imagem';"
-                            class="lightbox-trigger w-full h-full object-cover media-hover cursor-zoom-in">
+                        <img src="${escapeHTML(m.url)}" alt="Mídia" loading="lazy"
+                            onerror="this.onerror=null; this.src='https://placehold.co/600x600/1e293b/94a3b8?text=Mídia';"
+                            class="w-full h-full object-cover media-hover">
                         <div class="absolute inset-0 bg-slate-950/65 flex items-center justify-center pointer-events-none">
                             <span class="text-white text-lg font-extrabold drop-shadow">+${remaining}</span>
                         </div>
                     </div>
                 </div>`;
             }
-            return buildImageCell(post, img, { wrapperClass: 'relative aspect-square', imgClass: 'w-full h-full object-cover', showSideComments: false });
+            return buildMediaCell(post, m, { wrapperClass: 'relative aspect-square', imgClass: 'w-full h-full object-cover', showSideComments: false });
         }).join('');
         return `<div class="grid grid-cols-2 gap-2">${cells}</div>`;
     }
 
     function buildFeedHTML() {
         if (!posts.length) {
-            return `<div class="glass rounded-2xl p-8 text-center text-slate-400 text-sm">Nenhuma postagem ainda. Seja o primeiro a compartilhar uma imagem!</div>`;
+            return `<div class="glass rounded-2xl p-8 text-center text-slate-400 text-sm">Nenhuma postagem ainda. Seja o primeiro a compartilhar conteúdo!</div>`;
         }
         return posts.map(post => {
             const authorColor = post.color || getColorForUser(post.author);
@@ -895,7 +1068,7 @@ const auth = getAuth(app);
         });
 
         document.querySelectorAll('.mini-heart').forEach(btn => {
-            btn.addEventListener('click', (e) => { e.stopPropagation(); toggleImageLike(btn.dataset.postId, btn.dataset.imgUrl); });
+            btn.addEventListener('click', (e) => { e.stopPropagation(); toggleMediaLike(btn.dataset.postId, btn.dataset.imgUrl); });
         });
 
         document.querySelectorAll('.comment-count-btn').forEach(btn => {
@@ -908,7 +1081,7 @@ const auth = getAuth(app);
                 const input = form.querySelector('.inline-comment-input');
                 const text = input.value.trim();
                 if (!text) return;
-                addImageComment(form.dataset.postId, form.dataset.imgUrl, text);
+                addMediaComment(form.dataset.postId, form.dataset.imgUrl, text);
                 input.value = '';
             });
         });
@@ -925,11 +1098,11 @@ const auth = getAuth(app);
                 const postId = article.dataset.postId;
                 const post = posts.find(p => p.id === postId);
                 if (!post) return;
-                const imageItems = (post.media || []).filter(m => m.type === 'image').map(m => ({ url: m.url }));
-                if (!imageItems.length) return;
-                let startIdx = imageItems.findIndex(it => it.url === (img.dataset.lightboxSrc || img.src));
+                const mediaItems = (post.media || []).filter(m => m.type === 'image' || m.type === 'video').map(m => ({ url: m.url, type: m.type }));
+                if (!mediaItems.length) return;
+                let startIdx = mediaItems.findIndex(it => it.url === (img.dataset.lightboxSrc || img.src));
                 if (startIdx < 0) startIdx = 0;
-                openLightbox(imageItems, startIdx, postId);
+                openLightbox(mediaItems, startIdx, postId);
             });
         });
     }
@@ -979,25 +1152,34 @@ const auth = getAuth(app);
         }
     }
 
-    function addImageUrlField(value = '') {
+    function addMediaUrlField(type = 'image', value = '') {
         const list = document.getElementById('image-url-list');
         const row = document.createElement('div');
         row.className = 'image-url-row flex items-center gap-2';
-        row.innerHTML = `<input type="url" placeholder="https://.../foto.jpg" value="${escapeHTML(value)}"
-            class="image-url-input flex-1 px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700/80 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm">
+        row.dataset.mediaType = type;
+        const icon = type === 'video' ? 'fa-video text-purple-400' : type === 'ad' ? 'fa-bullhorn text-amber-400' : 'fa-image text-sky-400';
+        const placeholder = type === 'video' ? 'https://.../video.mp4' : type === 'ad' ? 'https://.../anuncio' : 'https://.../foto.jpg';
+        row.innerHTML = `<i class="fa-solid ${icon} text-xs w-4 text-center shrink-0"></i>
+            <input type="url" placeholder="${placeholder}" value="${escapeHTML(value)}"
+                class="media-url-input flex-1 px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700/80 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm">
             <button type="button" class="remove-url-btn w-9 h-9 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 flex items-center justify-center shrink-0 cursor-pointer"><i class="fa-solid fa-xmark text-xs"></i></button>`;
         list.appendChild(row);
         row.querySelector('.remove-url-btn').addEventListener('click', () => {
             if (list.children.length > 1) row.remove();
-            else row.querySelector('.image-url-input').value = '';
+            else row.querySelector('.media-url-input').value = '';
         });
     }
-    function getImageUrlValues() {
-        return Array.from(document.querySelectorAll('.image-url-input')).map(inp => inp.value.trim()).filter(Boolean);
+    function getMediaUrlValues() {
+        return Array.from(document.querySelectorAll('.image-url-row')).map(row => {
+            const inp = row.querySelector('.media-url-input');
+            const url = inp ? inp.value.trim() : '';
+            if (!url) return null;
+            return { type: row.dataset.mediaType || 'image', url };
+        }).filter(Boolean);
     }
-    function resetImageUrlFields() {
+    function resetMediaUrlFields() {
         document.getElementById('image-url-list').innerHTML = '';
-        addImageUrlField('');
+        addMediaUrlField('image', '');
     }
 
     function clearPasswordField() {
@@ -1093,25 +1275,26 @@ const auth = getAuth(app);
             e.preventDefault();
             if (!currentUser) { showToast('Faça login para publicar.', 'error'); return; }
             const caption = document.getElementById('post-caption').value.trim();
-            const urls = getImageUrlValues();
-            const media = urls.map(url => ({ type: 'image', url }));
-            if (!media.length) { showToast('Adicione pelo menos uma URL de imagem.', 'error'); return; }
+            const mediaItems = getMediaUrlValues();
+            if (!mediaItems.length) { showToast('Adicione pelo menos uma URL (imagem, vídeo ou anúncio).', 'error'); return; }
             const newPost = {
                 uid: currentUser.uid, author: currentUser.nickname, age: currentUser.age,
                 gender: currentUser.gender, color: currentUser.color,
-                time: `Hoje, ${getTimeNow()}`, caption, media,
-                reactions: {}, userReactions: {}, imageLikes: {}, imageUserLikes: {}, imageComments: {},
+                time: `Hoje, ${getTimeNow()}`, caption, media: mediaItems,
+                reactions: {}, userReactions: {}, mediaLikes: {}, mediaUserLikes: {}, mediaComments: {},
                 createdAt: serverTimestamp()
             };
             try {
                 await addDoc(collection(db, 'posts'), newPost);
                 document.getElementById('post-caption').value = '';
-                resetImageUrlFields();
+                resetMediaUrlFields();
                 showToast('Publicação enviada!', 'success');
             } catch (err) { console.error(err); showToast('Erro ao publicar: ' + (err.code || err.message), 'error'); }
         });
 
-        document.getElementById('add-image-url-btn').addEventListener('click', () => addImageUrlField(''));
+        document.getElementById('add-image-url-btn').addEventListener('click', () => addMediaUrlField('image', ''));
+        document.getElementById('add-video-url-btn').addEventListener('click', () => addMediaUrlField('video', ''));
+        document.getElementById('add-ad-url-btn').addEventListener('click', () => addMediaUrlField('ad', ''));
 
         document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
         document.getElementById('lightbox-prev').addEventListener('click', (e) => { e.stopPropagation(); lightboxPrev(); });
@@ -1119,7 +1302,7 @@ const auth = getAuth(app);
         document.getElementById('lightbox-like-btn').addEventListener('click', (e) => {
             e.stopPropagation();
             if (!lightboxPostId || !lightboxItems[lightboxIndex]) return;
-            toggleImageLike(lightboxPostId, lightboxItems[lightboxIndex].url);
+            toggleMediaLike(lightboxPostId, lightboxItems[lightboxIndex].url);
         });
         document.getElementById('lightbox-comment-btn').addEventListener('click', (e) => {
             e.stopPropagation();
@@ -1130,7 +1313,7 @@ const auth = getAuth(app);
         document.getElementById('lightbox-report-option').addEventListener('click', (e) => { e.stopPropagation(); closeLightboxMenu(); reportPost(lightboxPostId); });
         document.getElementById('lightbox-delete-image-option').addEventListener('click', (e) => {
             e.stopPropagation(); closeLightboxMenu();
-            if (lightboxPostId && lightboxItems[lightboxIndex]) deleteImageFromPost(lightboxPostId, lightboxItems[lightboxIndex].url);
+            if (lightboxPostId && lightboxItems[lightboxIndex]) deleteMediaFromPost(lightboxPostId, lightboxItems[lightboxIndex].url);
         });
 
         document.addEventListener('click', (e) => {
@@ -1152,6 +1335,7 @@ const auth = getAuth(app);
             setZoom(zoomScale + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP), e.clientX, e.clientY);
         }, { passive: false });
 
+        // === DESKTOP MOUSE PAN/ZOOM ===
         const lbImg = document.getElementById('lightbox-img');
         lbImg.addEventListener('dblclick', (e) => { e.stopPropagation(); if (zoomScale > 1) resetZoom(); else setZoom(2, e.clientX, e.clientY); });
         lbImg.addEventListener('mousedown', (e) => {
@@ -1165,7 +1349,60 @@ const auth = getAuth(app);
             applyZoomTransform();
         });
         window.addEventListener('mouseup', () => { if (!isDragging) return; isDragging = false; lbImg.classList.remove('dragging'); });
-        document.getElementById('lightbox-viewport').addEventListener('click', (e) => { if (e.target.id === 'lightbox-viewport') closeLightbox(); });
+
+        // === TOUCH EVENTS FOR MOBILE ZOOM/PAN ===
+        const lbViewport = document.getElementById('lightbox-viewport');
+        lbViewport.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 2) {
+                // Pinch start
+                e.preventDefault();
+                touchStartDist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                touchStartScale = zoomScale;
+            } else if (e.touches.length === 1 && zoomScale > 1) {
+                // Pan start
+                isTouchPanning = true;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                touchStartPanX = panX;
+                touchStartPanY = panY;
+            }
+        }, { passive: false });
+
+        lbViewport.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 2) {
+                // Pinch zoom
+                e.preventDefault();
+                const dist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                if (touchStartDist > 0) {
+                    const newScale = touchStartScale * (dist / touchStartDist);
+                    setZoom(newScale);
+                }
+            } else if (e.touches.length === 1 && isTouchPanning) {
+                e.preventDefault();
+                panX = touchStartPanX + (e.touches[0].clientX - touchStartX);
+                panY = touchStartPanY + (e.touches[0].clientY - touchStartY);
+                applyZoomTransform();
+            }
+        }, { passive: false });
+
+        lbViewport.addEventListener('touchend', (e) => {
+            if (e.touches.length < 2) { touchStartDist = 0; }
+            if (e.touches.length === 0) { isTouchPanning = false; }
+        });
+
+        lbViewport.addEventListener('dblclick', (e) => {
+            if (e.target.id === 'lightbox-viewport') closeLightbox();
+        });
+
+        document.getElementById('lightbox-viewport').addEventListener('click', (e) => {
+            if (e.target.id === 'lightbox-viewport') closeLightbox();
+        });
 
         document.addEventListener('keydown', (e) => {
             const lb = document.getElementById('lightbox');
@@ -1187,11 +1424,21 @@ const auth = getAuth(app);
             const input = document.getElementById('comment-modal-input');
             const text = input.value.trim();
             if (!text) return;
-            addImageComment(commentContext.postId, commentContext.imgUrl, text);
+            addMediaComment(commentContext.postId, commentContext.imgUrl, text);
             input.value = '';
         });
 
-        addImageUrlField('');
+        // Lightbox side panel comment form
+        document.getElementById('lightbox-comment-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('lightbox-comment-input');
+            const text = input.value.trim();
+            if (!text || !lightboxPostId || !lightboxItems[lightboxIndex]) return;
+            addMediaComment(lightboxPostId, lightboxItems[lightboxIndex].url, text);
+            input.value = '';
+        });
+
+        addMediaUrlField('image', '');
     }
 
     onAuthStateChanged(auth, (user) => {
